@@ -1,0 +1,149 @@
+// The team phone: pick a team, read the clue, send ONE answer per stage.
+(function () {
+  'use strict';
+  const { CLUES, TOTAL, fmt, esc } = RTT;
+  const ID = RTT.clientId();
+  const view = document.getElementById('view');
+  let db, G = {}, myTeam = Number(localStorage.getItem('rtt_team')) || null, notice = '', lastSig = null;
+
+  const S = () => G.state || {};
+  const cur = () => ({ round: S().round || 1, stage: S().stage || 'clue', phase: S().phase || 'idle' });
+  const owner = n => (G.teams || {})['t' + n];
+  const game = () => (G.lobby || {}).game;   // which game the host has opened (none = waiting room)
+  const myAnswer = () => {
+    const { round, stage } = cur();
+    return (((G.answers || {})['r' + round] || {})[stage] || {})['t' + myTeam];
+  };
+
+  RTT.connect().then(d => {
+    db = d;
+    if (db.mode === 'test') document.getElementById('badge').textContent = 'TEST MODE';
+    db.listen(g => { G = g || {}; checkClaim(); render(); });
+    setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); }, 250);
+  });
+
+  function checkClaim() {
+    if (!myTeam) return;
+    const o = owner(myTeam);
+    if (!o) db.set('teams/t' + myTeam, ID);          // (re)claim after a refresh or a game reset
+    else if (o !== ID) {                              // someone else grabbed it
+      myTeam = null; localStorage.removeItem('rtt_team');
+      notice = 'That team was just taken by another phone. Pick another one.';
+    }
+  }
+
+  window.pickTeam = n => {
+    const o = owner(n);
+    if (o && o !== ID) return;
+    myTeam = n; notice = '';
+    localStorage.setItem('rtt_team', n);
+    db.set('teams/t' + n, ID);
+    render(true);
+  };
+
+  window.leaveTeam = () => {
+    if (!confirm('Leave this team? Another phone will be able to take it.')) return;
+    db.set('teams/t' + myTeam, null);
+    myTeam = null; localStorage.removeItem('rtt_team');
+    render(true);
+  };
+
+  window.sendAnswer = ev => {
+    ev.preventDefault();
+    const input = document.getElementById('ans');
+    const text = input.value.trim();
+    const { round, stage, phase } = cur();
+    if (!text || phase !== 'open' || myAnswer()) return;
+    if (db.now() >= S().endsAt) { render(true); return; }
+    if (!confirm('Send "' + text + '" as your ONE answer for this round?')) return;
+    db.set(`answers/r${round}/${stage}/t${myTeam}`, { text, ts: db.now() });
+  };
+
+  function render(force) {
+    if (myTeam && game() === 'laura') {          // a different game: hand the screen over to it
+      lastSig = null;
+      LauraTeam.render({ db, G, myTeam, ID, view });
+      return;
+    }
+    if (window.LauraTeam) LauraTeam.reset();
+    const { round, stage, phase } = cur();
+    const answered = myTeam ? !!myAnswer() : false;
+    const sig = JSON.stringify([myTeam, game(), round, stage, phase, answered, !!S().firstCorrectAt, notice,
+      [1, 2, 3].map(n => { const o = owner(n); return !o ? 0 : o === ID ? 1 : 2; })]);
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+
+    const old = document.getElementById('ans');
+    const typed = old ? old.value : '';
+    const hadFocus = old && document.activeElement === old;
+
+    if (!myTeam) {
+      view.innerHTML = `
+        <h1 style="margin:0">🎂 Birthday Games</h1>
+        <p class="info">Which team is this phone?<br>One phone per team.</p>
+        ${notice ? `<div class="msg">${esc(notice)}</div>` : ''}
+        ${[1, 2, 3].map(n => {
+          const o = owner(n), taken = o && o !== ID;
+          return `<div class="t${n}"><button class="teambtn" ${taken ? 'disabled' : ''} onclick="pickTeam(${n})">Team ${n}${taken ? ' (taken)' : ''}</button></div>`;
+        }).join('')}`;
+      return;
+    }
+
+    if (game() !== 'rolltapes') {   // waiting room: the host hasn't picked a game yet
+      view.innerHTML = `
+        <h1 style="margin:0">🎂 Birthday Games</h1>
+        <div class="t${myTeam}"><div class="teamhead">Team ${myTeam}</div></div>
+        <p class="info">🎉 You're in!<br>Waiting for the host to pick a game…</p>
+        <button class="link" onclick="leaveTeam()">Not Team ${myTeam}? Change team</button>`;
+      return;
+    }
+
+    let body;
+    if (phase === 'idle') {
+      body = `<p class="info">Get ready! 🍿<br>Waiting for the host to start round ${round}.</p>`;
+    } else if (phase === 'open') {
+      const c = CLUES[round - 1];
+      body = `
+        <div class="cluebox"><b>Clue</b>${esc(c.clue)}</div>
+        ${stage === 'hint' ? `<div class="cluebox hint"><b>Hint</b>${esc(c.hint)}</div>` : ''}
+        <div id="timerwrap"><div id="timerlabel" class="urgentmsg"></div><div id="timer"></div><div class="bar" id="bar"><i></i></div></div>
+        ${answered
+          ? `<p class="info">✅ Answer sent!<br>Now look at the TV.</p>`
+          : `<form onsubmit="sendAnswer(event)">
+               <input type="text" id="ans" placeholder="Movie title" autocomplete="off" autocapitalize="words" maxlength="80">
+               <p></p><button type="submit" style="width:100%">Send my ONE answer</button>
+             </form>`}`;
+    } else if (phase === 'closed' || phase === 'revealed') {
+      body = `<p class="info">⏱️ Time's up!<br>Eyes on the TV 📺</p>`;
+    } else {
+      body = `<p class="info">🏆 That's all, folks!<br>Eyes on the TV 📺</p>`;
+    }
+
+    view.innerHTML = `
+      <div class="t${myTeam}"><div class="teamhead">Team ${myTeam}</div></div>
+      ${phase !== 'idle' && phase !== 'final' ? `<div class="roundlbl">Round ${round} of ${TOTAL} • ${stage === 'hint' ? 'Hint round' : 'First clue'}</div>` : ''}
+      ${body}
+      <button class="link" onclick="leaveTeam()">Not Team ${myTeam}? Change team</button>`;
+
+    const nu = document.getElementById('ans');
+    if (nu && typed) nu.value = typed;
+    if (nu && hadFocus) nu.focus();
+    updateTimer();
+  }
+
+  function updateTimer() {
+    const t = document.getElementById('timer');
+    if (!t || !db) return;
+    const left = (S().endsAt || 0) - db.now();
+    t.textContent = fmt(left);
+    const urgent = !!S().firstCorrectAt;
+    t.classList.toggle('urgent', urgent);
+    RTT.setBar(left / (urgent ? RTT.GRACE_MS : RTT.STAGE_MS), urgent);
+    const lbl = document.getElementById('timerlabel');
+    if (lbl) lbl.textContent = urgent ? '⏰ Someone got it! Hurry up!' : '';
+    if (left <= 0 && cur().phase === 'open') {
+      const f = document.querySelector('form');
+      if (f) f.querySelector('button').disabled = true;
+    }
+  }
+})();
