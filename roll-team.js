@@ -25,35 +25,45 @@
   // Every "Reset game" on the TV starts a new epoch. A phone remembers the epoch it joined in; if the TV has reset since,
   // the phone lets go of its team and shows the picker again instead of silently re-claiming it.
   const epoch = () => String(G.epoch || '');
+  // while this phone is on a team and the page is open, the TV is told the team is "here"
+  let stopPresence = null, presenceFor = null;
+  function syncPresence() {
+    if (myTeam && presenceFor !== myTeam) { if (stopPresence) stopPresence(); stopPresence = db.presence('presence/t' + myTeam); presenceFor = myTeam; }
+    else if (!myTeam && stopPresence) { stopPresence(); stopPresence = null; presenceFor = null; }
+  }
+  // a team whose phone has gone (page closed) is free for anyone to take
+  const here = n => !!(G.presence || {})['t' + n];
   function checkClaim() {
+    syncPresence();
     if (!myTeam) return;
     if ((localStorage.getItem('rtt_epoch') || '') !== epoch()) {      // the TV was reset since this phone picked its team
       if (owner(myTeam) === ID) db.set('teams/t' + myTeam, null);
-      myTeam = null; localStorage.removeItem('rtt_team'); notice = '';
+      myTeam = null; localStorage.removeItem('rtt_team'); notice = ''; syncPresence();
       return;
     }
     const o = owner(myTeam);
     if (!o) {                                         // the claim is gone (the TV was reset): forget the team, never quietly take it back
-      myTeam = null; localStorage.removeItem('rtt_team'); notice = '';
+      myTeam = null; localStorage.removeItem('rtt_team'); notice = ''; syncPresence();
     } else if (o !== ID) {                              // someone else grabbed it
-      myTeam = null; localStorage.removeItem('rtt_team');
+      myTeam = null; localStorage.removeItem('rtt_team'); syncPresence();
       notice = 'That team was just taken by another phone. Pick another one.';
     }
   }
 
   window.pickTeam = n => {
     const o = owner(n);
-    if (o && o !== ID) return;
+    if (o && o !== ID && here(n)) return;          // taken, and its phone is still here
     myTeam = n; notice = '';
     localStorage.setItem('rtt_team', n); localStorage.setItem('rtt_epoch', epoch());
     db.set('teams/t' + n, ID);
+    syncPresence();
     render(true);
   };
 
   window.leaveTeam = () => {
     if (!confirm('Leave this team? Another phone will be able to take it.')) return;
     db.set('teams/t' + myTeam, null);
-    myTeam = null; localStorage.removeItem('rtt_team');
+    myTeam = null; localStorage.removeItem('rtt_team'); syncPresence();
     render(true);
   };
 
@@ -75,7 +85,7 @@
       <div class="pk-head${joined ? ' ok' : ''}">${joined ? 'Squad linked' : 'Pick your team'}</div>
       ${note ? `<div class="pk-note${warn ? ' warn' : ''}">${esc(note)}</div>` : ''}
       ${[1, 2, 3].map(n => {
-        const o = owner(n), taken = o && o !== ID;
+        const o = owner(n), taken = o && o !== ID && here(n);
         if (joined) return `<button type="button" class="pk-btn ${n === myTeam ? 'me' : 'off'}" disabled>Team ${n}${n === myTeam ? '<small>YOU</small>' : ''}</button>`;
         return `<button type="button" class="pk-btn" ${taken ? 'disabled' : ''} onclick="pickTeam(${n})">Team ${n}${taken ? '<small>TAKEN</small>' : ''}</button>`;
       }).join('')}
@@ -101,7 +111,7 @@
     const { round, stage, phase } = cur();
     const answered = myTeam ? !!myAnswer() : false;
     const sig = JSON.stringify([myTeam, game(), round, stage, phase, answered, !!S().firstCorrectAt, notice,
-      [1, 2, 3].map(n => { const o = owner(n); return !o ? 0 : o === ID ? 1 : 2; })]);
+      [1, 2, 3].map(n => { const o = owner(n); return !o ? 0 : o === ID ? 1 : here(n) ? 2 : 0; })]);
     if (!force && sig === lastSig) return;
     lastSig = sig;
 

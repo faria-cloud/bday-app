@@ -90,6 +90,12 @@
       mode: 'test',
       now: () => Date.now(),
       set(path, val) { write(setIn(read(), path, val)); emit(); return Promise.resolve(); },
+      // "I'm here": written while this page is open, removed when it closes. Returns a function that stops it.
+      presence(path) {
+        const on = () => { write(setIn(read(), path, true)); emit(); }, off = () => { write(setIn(read(), path, null)); };
+        on(); window.addEventListener('pagehide', off);
+        return () => { window.removeEventListener('pagehide', off); off(); emit(); };
+      },
       update(map) { const g = read(); for (const p in map) setIn(g, p, map[p]); write(g); emit(); return Promise.resolve(); },
       listen(cb) { listeners.add(cb); cb(read()); }
     };
@@ -108,6 +114,14 @@
       now: () => Date.now() + offset,
       set: (path, val) => (path ? root.child(path) : root).set(val === undefined ? null : val),
       update: map => root.update(map),
+      // "I'm here": written while this page is open, and removed by the database itself when the connection drops
+      // (page closed, phone asleep). Comes back by itself when the phone reconnects. Returns a function that stops it.
+      presence(path) {
+        const ref = root.child(path), conn = firebase.database().ref('.info/connected');
+        const h = snap => { if (snap.val()) { ref.onDisconnect().remove(); ref.set(true); } };
+        conn.on('value', h);
+        return () => { conn.off('value', h); ref.onDisconnect().cancel(); ref.remove(); };
+      },
       listen(cb) { root.on('value', s => cb(s.val() || {})); }
     };
   }

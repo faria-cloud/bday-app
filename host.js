@@ -130,7 +130,10 @@
   function render() {
     // no game open: intro.js shows the welcome page / category picker instead
     const menu = !['rolltapes', 'laura', 'food'].includes(game());
-    Party.update(menu, G.teams);
+    // a team counts as linked only while its phone has the page open
+    const live = {};
+    [1, 2, 3].forEach(n => { if ((G.teams || {})['t' + n] && (G.presence || {})['t' + n]) live['t' + n] = G.teams['t' + n]; });
+    Party.update(menu, live);
     if (menu) return;
     if (game() === 'laura') { LauraHost.render(); return; }
     if (game() === 'food') { FoodHost.render(); return; }
