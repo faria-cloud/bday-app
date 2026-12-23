@@ -46,6 +46,7 @@
   // ----- the clock: checks new answers, starts the 60 seconds, closes the round -----
   function tick() {
     if (game() === 'laura') { LauraHost.tick(); return; }
+    if (game() === 'food') { FoodHost.tick(); return; }
     const { round, stage, phase } = cur();
     if (db && inGame() && phase === 'open') {
       const a = answersFor(round, stage);
@@ -122,31 +123,17 @@
   };
   window.showFinal = () => db.set('state/phase', 'final');
   window.resetGame = () => {
-    if (confirm('Reset the whole game? All scores and teams will be cleared.')) { evaluated.clear(); db.set('', null); }
+    if (confirm('Reset the whole game? All scores and teams will be cleared.')) { evaluated.clear(); Party.restart(); db.set('', null); }
   };
 
   // ----- drawing the screen -----
-  // The game menu: you pick, and every phone follows.
-  function renderMenu() {
-    $('roundLabel').textContent = '';
-    $('main').innerHTML = `
-      <div class="big">Pick a game! 🎉</div>
-      <div class="sub">${joined().length} of 3 teams are waiting on their phones.</div>
-      <div style="margin-top:28px;display:grid;gap:14px;max-width:520px">
-        <button class="main" style="font-size:1.6rem;padding:22px" onclick="openGame('rolltapes')">🎬 Roll the Tapes<br><small style="font-weight:400">Guess the movie</small></button>
-        <button class="main" style="font-size:1.6rem;padding:22px" onclick="openGame('laura')">💜 All about that Laura<br><small style="font-weight:400">5 questions about me</small></button>
-      </div>`;
-    $('side').innerHTML = `
-      <div class="block"><h3>Teams</h3>${[1, 2, 3].map(n => {
-        const here = (G.teams || {})['t' + n];
-        return `<div class="chip t${n}">Team ${n}<span>${here ? 'joined ✅' : 'no phone yet'}</span></div>`;
-      }).join('')}</div>`;
-    $('controls').innerHTML = `<div class="spacer"></div><button class="ghost" onclick="resetGame()">Reset game</button>`;
-  }
-
   function render() {
+    // no game open: intro.js shows the welcome page / category picker instead
+    const menu = !['rolltapes', 'laura', 'food'].includes(game());
+    Party.update(menu, G.teams);
+    if (menu) return;
     if (game() === 'laura') { LauraHost.render(); return; }
-    if (!inGame()) { renderMenu(); return; }
+    if (game() === 'food') { FoodHost.render(); return; }
     const { round, stage, phase } = cur();
     const c = CLUES[round - 1];
     const tot = totals();

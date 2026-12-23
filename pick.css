@@ -1,0 +1,49 @@
+/* The phone's "pick your team" page: Laura's neon city, with live buttons laid over the painted ones.
+   Everything is placed in the 1080x1920 picture it was designed in (--u is one of those pixels). */
+body.pickpage { background: #050818; overflow: hidden; height: 100vh; height: 100dvh; }
+body.pickpage::before, body.pickpage::after { display: none; }
+body.pickpage main#view { max-width: none; margin: 0; padding: 0; display: block; }
+body.pickpage #badge { z-index: 20; }
+.pk { --u: calc(100vh * .00052083); position: fixed; left: 50%; top: 0; width: calc(var(--u) * 1080); height: 100vh; translate: -50% 0; overflow: hidden;
+  background: #050818 url("teampage/phone-bg.jpg") center / 100% 100% no-repeat; font-family: 'Orbitron', 'Share Tech Mono', sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+@supports (height: 100dvh) { .pk { --u: calc(100dvh * .00052083); height: 100dvh; } }
+.pk > * { position: absolute; }
+.pk::after { content: ""; inset: 0; position: absolute; pointer-events: none; z-index: 5;   /* scanlines + a soft vignette */
+  background: radial-gradient(ellipse at 50% 55%, transparent 60%, rgba(0, 0, 8, .5) 100%), repeating-linear-gradient(0deg, rgba(0, 0, 0, .14) 0 1px, transparent 1px calc(var(--u) * 5)); }
+.pk-sweep { left: 0; right: 0; top: -8%; height: 8%; z-index: 4; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(180deg, transparent, rgba(80, 220, 255, .05) 70%, rgba(150, 250, 255, .2) 98%, transparent); animation: pk-sweep 8s linear infinite; }
+@keyframes pk-sweep { from { top: -8%; } to { top: 104%; } }
+.pk-glow { left: 0; right: 0; top: 0; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .0; z-index: 1;
+  background: radial-gradient(circle at 58% 24%, rgba(255, 90, 180, .35), transparent 22%), radial-gradient(circle at 22% 20%, rgba(255, 120, 200, .3), transparent 26%); animation: pk-glow 4.2s ease-in-out infinite alternate; }
+@keyframes pk-glow { from { opacity: .25; } to { opacity: .9; } }
+
+/* the panels: dark navy on the left to hot salmon on the right, like the picture */
+.pk-head, .pk-btn { display: flex; align-items: center; justify-content: center; color: #e472ff; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; z-index: 2;
+  background: linear-gradient(100deg, #141a36 0%, #2a2d52 28%, #bf3550 72%, #ffb79c 100%); text-shadow: calc(var(--u) * 4) calc(var(--u) * 3) 0 #19d3e6, 0 0 calc(var(--u) * 18) rgba(228, 90, 255, .55); }
+.pk-head { left: calc(var(--u) * 80); top: calc(var(--u) * 1360); width: calc(var(--u) * 840); height: calc(var(--u) * 142); font-size: calc(var(--u) * 66); animation: pk-tg 6s steps(1, end) infinite; }
+.pk-btn { left: calc(var(--u) * 104); width: calc(var(--u) * 563); height: calc(var(--u) * 80); font-size: calc(var(--u) * 56); border: 0; padding: 0; margin: 0; border-radius: 0; box-shadow: none; font-family: inherit; cursor: pointer; overflow: hidden; transition: filter .2s, transform .12s; }
+.pk-btn:nth-of-type(1) { top: calc(var(--u) * 1563); } .pk-btn:nth-of-type(2) { top: calc(var(--u) * 1667); } .pk-btn:nth-of-type(3) { top: calc(var(--u) * 1771); }
+.pk-btn::before { content: ""; position: absolute; inset: calc(var(--u) * -14) 0; }                  /* a bigger target for thumbs */
+.pk-btn::after { content: ""; position: absolute; inset: 0 -30%; background: linear-gradient(100deg, transparent 44%, rgba(255, 255, 255, .3) 50%, transparent 56%); transform: translateX(-100%); animation: pk-shine 5.5s ease-in-out infinite; pointer-events: none; }
+.pk-btn:nth-of-type(2)::after { animation-delay: 1.2s; } .pk-btn:nth-of-type(3)::after { animation-delay: 2.4s; }
+@keyframes pk-shine { 0%, 55% { transform: translateX(-100%); } 80%, 100% { transform: translateX(100%); } }
+.pk-btn:active:not(:disabled) { transform: translateX(calc(var(--u) * 8)) scale(.985); filter: brightness(1.5) hue-rotate(-20deg); text-shadow: calc(var(--u) * -6) 0 0 #19d3e6, calc(var(--u) * 6) 0 0 #ff3d9a; }
+.pk-btn small { font: 400 calc(var(--u) * 24)/1 'Share Tech Mono', monospace; letter-spacing: .14em; color: #ffe3f1; text-shadow: none; margin-left: calc(var(--u) * 16); align-self: center; }
+.pk-btn:disabled { filter: grayscale(.8) brightness(.55); cursor: not-allowed; }
+.pk-btn:disabled::after { display: none; }
+.pk-btn.me { outline: calc(var(--u) * 4) solid #5cf3ff; outline-offset: calc(var(--u) * 5); box-shadow: 0 0 calc(var(--u) * 28) rgba(92, 243, 255, .7); }
+.pk-btn.off { filter: grayscale(.6) brightness(.5); }
+.pk-head.ok { color: #5cf3ff; text-shadow: calc(var(--u) * 4) calc(var(--u) * 3) 0 #ff3d9a, 0 0 calc(var(--u) * 22) rgba(92, 243, 255, .6); }
+/* the line above the buttons: hints, warnings, what we're waiting for */
+.pk-note { left: calc(var(--u) * 80); width: calc(var(--u) * 840); top: calc(var(--u) * 1506); height: calc(var(--u) * 54); z-index: 2; display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 400 calc(var(--u) * 27)/1.15 'Share Tech Mono', monospace; letter-spacing: .1em; color: #8ff3ff; text-shadow: 0 0 calc(var(--u) * 10) rgba(92, 243, 255, .7); background: rgba(5, 8, 24, .55); }
+.pk-note.warn { color: #ffd0e3; background: rgba(150, 20, 70, .7); }
+.pk-leave { left: calc(var(--u) * 104); width: calc(var(--u) * 563); top: calc(var(--u) * 1862); height: calc(var(--u) * 50); z-index: 2; background: none; border: 0; box-shadow: none; padding: 0; color: #cfd6ff; opacity: .8; text-decoration: underline; text-underline-offset: .25em;
+  font: 400 calc(var(--u) * 25)/1 'Share Tech Mono', monospace; letter-spacing: .1em; }
+@keyframes pk-tg {
+  0%, 90%, 100% { transform: none; }
+  91% { transform: translateX(calc(var(--u) * -12)) skewX(-6deg); filter: hue-rotate(40deg); }
+  92% { transform: translateX(calc(var(--u) * 10)); }
+  93% { transform: none; filter: none; clip-path: inset(40% 0 20% 0); }
+  94% { clip-path: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pk-sweep, .pk-glow, .pk-btn::after, .pk-head { animation: none; } }

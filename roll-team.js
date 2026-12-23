@@ -19,7 +19,7 @@
     db = d;
     if (db.mode === 'test') document.getElementById('badge').textContent = 'TEST MODE';
     db.listen(g => { G = g || {}; checkClaim(); render(); });
-    setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); }, 250);
+    setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); if (game() === 'food') FoodTeam.tick(); }, 250);
   });
 
   function checkClaim() {
@@ -59,13 +59,36 @@
     db.set(`answers/r${round}/${stage}/t${myTeam}`, { text, ts: db.now() });
   };
 
+  // the pick-your-team page (also the waiting room once a team is chosen): the neon city with live buttons on top
+  function pickPage({ joined, note, warn }) {
+    return `<div class="pk">
+      <div class="pk-glow"></div><div class="pk-sweep"></div>
+      <div class="pk-head${joined ? ' ok' : ''}">${joined ? 'Squad linked' : 'Pick your team'}</div>
+      ${note ? `<div class="pk-note${warn ? ' warn' : ''}">${esc(note)}</div>` : ''}
+      ${[1, 2, 3].map(n => {
+        const o = owner(n), taken = o && o !== ID;
+        if (joined) return `<button type="button" class="pk-btn ${n === myTeam ? 'me' : 'off'}" disabled>Team ${n}${n === myTeam ? '<small>YOU</small>' : ''}</button>`;
+        return `<button type="button" class="pk-btn" ${taken ? 'disabled' : ''} onclick="pickTeam(${n})">Team ${n}${taken ? '<small>TAKEN</small>' : ''}</button>`;
+      }).join('')}
+      ${joined ? '<button type="button" class="pk-leave" onclick="leaveTeam()">Not this team? Change team</button>' : ''}
+    </div>`;
+  }
+
   function render(force) {
+    const inOtherGame = myTeam && ['rolltapes', 'laura', 'food'].includes(game());
+    document.body.classList.toggle('pickpage', !inOtherGame);
     if (myTeam && game() === 'laura') {          // a different game: hand the screen over to it
       lastSig = null;
       LauraTeam.render({ db, G, myTeam, ID, view });
       return;
     }
     if (window.LauraTeam) LauraTeam.reset();
+    if (myTeam && game() === 'food') {
+      lastSig = null;
+      FoodTeam.render({ db, G, myTeam, view });
+      return;
+    }
+    if (window.FoodTeam) FoodTeam.reset();
     const { round, stage, phase } = cur();
     const answered = myTeam ? !!myAnswer() : false;
     const sig = JSON.stringify([myTeam, game(), round, stage, phase, answered, !!S().firstCorrectAt, notice,
@@ -78,23 +101,12 @@
     const hadFocus = old && document.activeElement === old;
 
     if (!myTeam) {
-      view.innerHTML = `
-        <h1 style="margin:0">🎂 Birthday Games</h1>
-        <p class="info">Which team is this phone?<br>One phone per team.</p>
-        ${notice ? `<div class="msg">${esc(notice)}</div>` : ''}
-        ${[1, 2, 3].map(n => {
-          const o = owner(n), taken = o && o !== ID;
-          return `<div class="t${n}"><button class="teambtn" ${taken ? 'disabled' : ''} onclick="pickTeam(${n})">Team ${n}${taken ? ' (taken)' : ''}</button></div>`;
-        }).join('')}`;
+      view.innerHTML = pickPage({ joined: false, note: notice || 'ONE PHONE PER TEAM', warn: !!notice });
       return;
     }
 
     if (game() !== 'rolltapes') {   // waiting room: the host hasn't picked a game yet
-      view.innerHTML = `
-        <h1 style="margin:0">🎂 Birthday Games</h1>
-        <div class="t${myTeam}"><div class="teamhead">Team ${myTeam}</div></div>
-        <p class="info">🎉 You're in!<br>Waiting for the host to pick a game…</p>
-        <button class="link" onclick="leaveTeam()">Not Team ${myTeam}? Change team</button>`;
+      view.innerHTML = pickPage({ joined: true, note: 'WAITING FOR THE HOST TO PICK A GAME…' });
       return;
     }
 
