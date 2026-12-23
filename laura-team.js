@@ -46,35 +46,22 @@
     if (sig === lastSig) return;
     lastSig = sig;
 
-    let body;
-    if (phase === 'idle') {
-      body = `<p class="info">Get ready! 🎉<br>Waiting for the host to start question ${q}.</p>`;
+    let o;
+    if (phase === 'idle') o = { status: { title: 'Get ready', sub: 'Waiting for question ' + q } };
+    else if (phase === 'open' && answered) o = { status: { title: 'Your answer has been submitted', sub: 'Eyes on the TV' } };
+    else if (phase === 'open' && Q.type === 'choice') {
+      const order = (S().order ? String(S().order).split(',').map(Number) : Q.options.map((_, i) => i));
+      o = { timerId: 'ltimer', choices: order.map((idx, i) => ({ letter: LETTERS[i], text: Q.options[idx], onclick: `laChoose(${idx})` })) };
     } else if (phase === 'open') {
-      let inputs;
-      if (answered) {
-        inputs = `<p class="info">✅ Answer sent!<br>Now look at the TV.</p>`;
-      } else if (Q.type === 'choice') {
-        const order = (S().order ? String(S().order).split(',').map(Number) : Q.options.map((_, i) => i));
-        inputs = order.map((idx, i) => `<button class="opt" onclick="laChoose(${idx})"><b>${LETTERS[i]}</b>&nbsp; ${esc(Q.options[idx])}</button>`).join('');
-      } else {
-        const field = Q.type === 'song'
-          ? `<input type="text" id="la_title" placeholder="Song title" autocomplete="off" maxlength="80"><p></p>
-             <input type="text" id="la_artist" placeholder="Artist" autocomplete="off" maxlength="80">`
-          : Q.type === 'number'
-            ? `<input type="text" id="la_text" inputmode="decimal" placeholder="Your number (${esc(Q.unit)})" autocomplete="off" maxlength="12">`
-            : `<input type="text" id="la_text" placeholder="Your answer" autocomplete="off" maxlength="60">`;
-        inputs = `<form onsubmit="laSubmit(event)">${field}<p></p><button type="submit" style="width:100%">Send my answer</button></form>`;
-      }
-      body = `<div class="cluebox">${esc(Q.text)}</div><div><div id="ltimer"></div><div class="bar" id="bar"><i></i></div></div>${inputs}`;
-    } else {
-      body = `<p class="info">⏱️ Time's up!<br>Eyes on the TV 📺</p>`;
-    }
-
-    c.view.innerHTML = `
-      <div class="t${c.myTeam}"><div class="teamhead">Team ${c.myTeam}</div></div>
-      ${phase === 'open' ? `<div class="roundlbl">${NAME} • Question ${q} of ${TOTAL}</div>` : ''}
-      ${body}
-      <button class="link" onclick="leaveTeam()">Not Team ${c.myTeam}? Change team</button>`;
+      const field = Q.type === 'song'
+        ? `<input type="text" id="la_title" placeholder="Song title" autocomplete="off" maxlength="80">
+           <input type="text" id="la_artist" placeholder="Artist" autocomplete="off" maxlength="80">`
+        : Q.type === 'number'
+          ? `<input type="text" id="la_text" inputmode="decimal" placeholder="Your number (${esc(Q.unit)})" autocomplete="off" maxlength="12">`
+          : `<input type="text" id="la_text" placeholder="Your answer" autocomplete="off" maxlength="60">`;
+      o = { timerId: 'ltimer', form: `<form onsubmit="laSubmit(event)">${field}<button type="submit">Send my answer</button></form>` };
+    } else o = { status: { title: "Time's up", sub: 'Eyes on the TV' } };
+    c.view.innerHTML = AU.screen(Object.assign({ team: c.myTeam }, o));
     tick(c.db);
   }
 
@@ -84,7 +71,7 @@
     const left = (S().endsAt || 0) - ctx.db.now();
     t.textContent = fmt(left);
     RTT.setBar(left / LAURA.ANSWER_MS, left < 10000);
-    if (left <= 0) document.querySelectorAll('#view button.opt, #view form button').forEach(b => { b.disabled = true; });
+    if (left <= 0) document.querySelectorAll('#view button.au-opt, #view form button').forEach(b => { b.disabled = true; });
   }
 
   window.LauraTeam = { render, tick, reset() { lastSig = null; } };

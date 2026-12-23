@@ -94,8 +94,7 @@
   }
 
   function render(force) {
-    const inOtherGame = myTeam && ['rolltapes', 'laura', 'food'].includes(game());
-    document.body.classList.toggle('pickpage', !inOtherGame);
+    document.body.classList.add('pickpage');
     if (myTeam && game() === 'laura') {          // a different game: hand the screen over to it
       lastSig = null;
       LauraTeam.render({ db, G, myTeam, ID, view });
@@ -129,32 +128,14 @@
       return;
     }
 
-    let body;
-    if (phase === 'idle') {
-      body = `<p class="info">Get ready! 🍿<br>Waiting for the host to start round ${round}.</p>`;
-    } else if (phase === 'open') {
-      const c = CLUES[round - 1];
-      body = `
-        <div class="cluebox"><b>Clue</b>${esc(c.clue)}</div>
-        ${stage === 'hint' ? `<div class="cluebox hint"><b>Hint</b>${esc(c.hint)}</div>` : ''}
-        <div id="timerwrap"><div id="timerlabel" class="urgentmsg"></div><div id="timer"></div><div class="bar" id="bar"><i></i></div></div>
-        ${answered
-          ? `<p class="info">✅ Answer sent!<br>Now look at the TV.</p>`
-          : `<form onsubmit="sendAnswer(event)">
-               <input type="text" id="ans" placeholder="Movie title" autocomplete="off" autocapitalize="words" maxlength="80">
-               <p></p><button type="submit" style="width:100%">Send my ONE answer</button>
-             </form>`}`;
-    } else if (phase === 'closed' || phase === 'revealed') {
-      body = `<p class="info">⏱️ Time's up!<br>Eyes on the TV 📺</p>`;
-    } else {
-      body = `<p class="info">🏆 That's all, folks!<br>Eyes on the TV 📺</p>`;
-    }
-
-    view.innerHTML = `
-      <div class="t${myTeam}"><div class="teamhead">Team ${myTeam}</div></div>
-      ${phase !== 'idle' && phase !== 'final' ? `<div class="roundlbl">Round ${round} of ${TOTAL} • ${stage === 'hint' ? 'Hint round' : 'First clue'}</div>` : ''}
-      ${body}
-      <button class="link" onclick="leaveTeam()">Not Team ${myTeam}? Change team</button>`;
+    let o;
+    if (phase === 'idle') o = { status: { title: 'Get ready', sub: 'Waiting for round ' + round } };
+    else if (phase === 'open' && answered) o = { status: { title: 'Your answer has been submitted', sub: 'Eyes on the TV' } };
+    else if (phase === 'open') o = { timerId: 'timer', labelId: 'timerlabel',
+      form: `<form onsubmit="sendAnswer(event)"><input type="text" id="ans" placeholder="Movie title" autocomplete="off" autocapitalize="words" maxlength="80"><button type="submit">Send my ONE answer</button></form>` };
+    else if (phase === 'closed' || phase === 'revealed') o = { status: { title: "Time's up", sub: 'Eyes on the TV' } };
+    else o = { status: { title: "That's all, folks", sub: 'Eyes on the TV' } };
+    view.innerHTML = AU.screen(Object.assign({ team: myTeam }, o));
 
     const nu = document.getElementById('ans');
     if (nu && typed) nu.value = typed;

@@ -26,25 +26,13 @@
     if (sig === lastSig) return;
     lastSig = sig;
 
-    let body;
-    if (phase === 'idle') {
-      body = `<p class="info">Get ready! 🍽️<br>Waiting for the host to start question ${n}.</p>`;
-    } else if (phase === 'open') {
-      const inputs = answered
-        ? `<p class="info">✅ Answer sent!<br>Now look at the TV.</p>`
-        : String(S().options).split(',').map(Number).map((idx, i) =>
-            `<button class="opt" onclick="fdChoose(${idx})"><b>${LETTERS[i]}</b>&nbsp; ${esc(OPTIONS[id][idx])}</button>`).join('');
-      body = `<div class="cluebox">Look at the dish on the TV 📺<br>Which country is it from?</div>
-              <div><div id="ftimer"></div><div class="bar" id="bar"><i></i></div></div><div>${inputs}</div>`;
-    } else {
-      body = `<p class="info">⏱️ Time's up!<br>Eyes on the TV 📺</p>`;
-    }
-
-    c.view.innerHTML = `
-      <div class="t${c.myTeam}"><div class="teamhead">Team ${c.myTeam}</div></div>
-      ${phase === 'open' ? `<div class="roundlbl">${NAME} • Question ${n}</div>` : ''}
-      ${body}
-      <button class="link" onclick="leaveTeam()">Not Team ${c.myTeam}? Change team</button>`;
+    const opts = String(S().options).split(',').map(Number);
+    let o;
+    if (phase === 'idle') o = { status: { title: 'Get ready', sub: 'Waiting for question ' + n } };
+    else if (phase === 'open' && answered) o = { status: { title: 'Your answer has been submitted', sub: 'Eyes on the TV' } };
+    else if (phase === 'open') o = { timerId: 'ftimer', choices: opts.map((idx, i) => ({ letter: LETTERS[i], text: OPTIONS[id][idx], onclick: `fdChoose(${idx})` })) };
+    else o = { status: { title: "Time's up", sub: 'Eyes on the TV' } };
+    c.view.innerHTML = AU.screen(Object.assign({ team: c.myTeam }, o));
     tick();
   }
 
@@ -54,7 +42,7 @@
     const left = (S().endsAt || 0) - ctx.db.now();
     t.textContent = fmt(left);
     RTT.setBar(left / FOOD.ANSWER_MS, left < 10000);
-    if (left <= 0) document.querySelectorAll('#view button.opt').forEach(b => { b.disabled = true; });
+    if (left <= 0) document.querySelectorAll('#view button.au-opt').forEach(b => { b.disabled = true; });
   }
 
   window.FoodTeam = { render, tick, reset() { lastSig = null; } };

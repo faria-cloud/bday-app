@@ -1,0 +1,44 @@
+/* "Pick your answer" phone screen: the neon billboard picture, with the answer dock at the bottom left.
+   Lettering is Chakra Petch (angular and techy, easy to read), with cyan, yellow and magenta accents. */
+.pk.au { background-image: url("teampage/answer-bg.jpg"); font-family: 'Chakra Petch', 'Orbitron', sans-serif; }
+.au-team { left: calc(var(--u) * 120); top: calc(var(--u) * 70); z-index: 2; padding: calc(var(--u) * 8) calc(var(--u) * 26); font-weight: 700; font-size: calc(var(--u) * 38); letter-spacing: .18em; color: #fcee0a;
+  background: rgba(5, 8, 24, .72); border-left: calc(var(--u) * 6) solid #fcee0a; text-shadow: 0 0 calc(var(--u) * 14) rgba(252, 238, 10, .6); }
+.au-dock { left: calc(var(--u) * 120); bottom: calc(var(--u) * 120); width: calc(var(--u) * 620); z-index: 2; display: flex; flex-direction: column; gap: calc(var(--u) * 14); }
+.au-dock > * { margin: 0; }
+
+.au-opt, .au-dock input[type=text], .au-dock form button, .au-status {
+  box-sizing: border-box; width: 100%; min-height: calc(var(--u) * 100); border: 0; border-radius: 0; margin: 0; font-family: inherit; text-align: left; text-transform: uppercase; letter-spacing: .06em;
+  color: #fff; background: rgba(6, 10, 30, .84); border-left: calc(var(--u) * 8) solid #19d3e6; box-shadow: 0 0 calc(var(--u) * 22) rgba(25, 211, 230, .28), inset 0 0 0 calc(var(--u) * 2) rgba(25, 211, 230, .35);
+  clip-path: polygon(0 0, 100% 0, 100% 68%, calc(100% - var(--u) * 26) 100%, 0 100%);
+  font-weight: 600; font-size: calc(var(--u) * 42); line-height: 1.1; text-shadow: 0 0 calc(var(--u) * 12) rgba(25, 211, 230, .75);
+}
+.au-opt { display: flex; align-items: center; gap: calc(var(--u) * 22); padding: calc(var(--u) * 10) calc(var(--u) * 46) calc(var(--u) * 10) calc(var(--u) * 22); cursor: pointer; transition: transform .12s, background .12s; }
+.au-opt b { flex: none; display: grid; place-items: center; width: calc(var(--u) * 60); height: calc(var(--u) * 60); background: #fcee0a; color: #07091a; font-weight: 700; font-size: calc(var(--u) * 40); text-shadow: none; }
+.au-opt span { overflow-wrap: anywhere; }
+.au-opt:active:not(:disabled) { transform: translateX(calc(var(--u) * 10)); background: #fcee0a; color: #07091a; text-shadow: none; }
+.au-opt:active:not(:disabled) b { background: #07091a; color: #fcee0a; }
+.au-opt:disabled { opacity: .45; }
+
+.au-dock input[type=text] { padding: 0 calc(var(--u) * 46) 0 calc(var(--u) * 26); outline: 0; text-shadow: none; }
+.au-dock input[type=text]::placeholder { color: rgba(160, 235, 255, .65); }
+.au-dock input[type=text]:focus { border-left-color: #fcee0a; box-shadow: 0 0 calc(var(--u) * 26) rgba(252, 238, 10, .45), inset 0 0 0 calc(var(--u) * 2) rgba(252, 238, 10, .6); }
+.au-dock form { display: flex; flex-direction: column; gap: calc(var(--u) * 14); }
+.au-dock form p { display: none; }
+.au-dock form button { text-align: center; cursor: pointer; font-weight: 700; color: #07091a; background: #fcee0a; border-left-color: #ff3d9a; text-shadow: none; box-shadow: 0 0 calc(var(--u) * 22) rgba(252, 238, 10, .4); }
+.au-dock form button:active:not(:disabled) { filter: brightness(1.2); transform: translateX(calc(var(--u) * 10)); }
+.au-dock form button:disabled { filter: grayscale(1) brightness(.5); }
+
+.au-timer { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: calc(var(--u) * 20); }
+.au-timer span { font-weight: 700; font-size: calc(var(--u) * 44); letter-spacing: .08em; color: #fcee0a; text-shadow: 0 0 calc(var(--u) * 12) rgba(252, 238, 10, .6); background: rgba(5, 8, 24, .72); padding: calc(var(--u) * 4) calc(var(--u) * 14); }
+.au-timer em { grid-column: 1 / -1; font-style: normal; font-weight: 700; font-size: calc(var(--u) * 30); letter-spacing: .1em; color: #ff3d9a; text-transform: uppercase; background: rgba(5, 8, 24, .72); padding: 0 calc(var(--u) * 14); }
+.au-timer em:empty { display: none; }
+.au-timer .bar { height: calc(var(--u) * 16); margin: 0; border: 0; border-radius: 0; background: rgba(5, 8, 24, .72); box-shadow: inset 0 0 0 calc(var(--u) * 2) rgba(25, 211, 230, .5); }
+.au-timer .bar i { background: linear-gradient(90deg, #19d3e6, #5cf3ff); box-shadow: 0 0 calc(var(--u) * 12) #19d3e6; }
+.au-timer .bar.urgent i { background: linear-gradient(90deg, #ff3d9a, #ff9ac8); box-shadow: 0 0 calc(var(--u) * 12) #ff3d9a; }
+
+.au-status { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 8); padding: calc(var(--u) * 24) calc(var(--u) * 50) calc(var(--u) * 24) calc(var(--u) * 28); border-left-color: #fcee0a; }
+.au-status b { font-weight: 700; font-size: calc(var(--u) * 52); letter-spacing: .08em; color: #fcee0a; text-shadow: 0 0 calc(var(--u) * 14) rgba(252, 238, 10, .6); }
+.au-status span { font-weight: 600; font-size: calc(var(--u) * 38); letter-spacing: .12em; color: #8ff3ff; }
+
+.au-leave { left: calc(var(--u) * 120); bottom: calc(var(--u) * 52); z-index: 2; background: none; border: 0; box-shadow: none; padding: 0; margin: 0; color: #cfd6ff; opacity: .85; text-decoration: underline; text-underline-offset: .25em;
+  font: 500 calc(var(--u) * 28)/1 'Chakra Petch', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
