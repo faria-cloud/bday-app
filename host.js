@@ -123,7 +123,7 @@
   };
   window.showFinal = () => db.set('state/phase', 'final');
   window.resetGame = () => {
-    if (confirm('Reset the whole game? All scores and teams will be cleared.')) { evaluated.clear(); Party.restart(); db.set('', null); }
+    if (confirm('Reset the whole game? All scores and teams will be cleared.')) { evaluated.clear(); Party.restart(); db.set('', { epoch: db.now() }); }   // the new epoch tells every phone to forget its team
   };
 
   // ----- drawing the screen -----

@@ -22,8 +22,16 @@
     setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); if (game() === 'food') FoodTeam.tick(); }, 250);
   });
 
+  // Every "Reset game" on the TV starts a new epoch. A phone remembers the epoch it joined in; if the TV has reset since,
+  // the phone lets go of its team and shows the picker again instead of silently re-claiming it.
+  const epoch = () => String(G.epoch || '');
   function checkClaim() {
     if (!myTeam) return;
+    if ((localStorage.getItem('rtt_epoch') || '') !== epoch()) {      // the TV was reset since this phone picked its team
+      if (owner(myTeam) === ID) db.set('teams/t' + myTeam, null);
+      myTeam = null; localStorage.removeItem('rtt_team'); notice = '';
+      return;
+    }
     const o = owner(myTeam);
     if (!o) db.set('teams/t' + myTeam, ID);          // (re)claim after a refresh or a game reset
     else if (o !== ID) {                              // someone else grabbed it
@@ -36,7 +44,7 @@
     const o = owner(n);
     if (o && o !== ID) return;
     myTeam = n; notice = '';
-    localStorage.setItem('rtt_team', n);
+    localStorage.setItem('rtt_team', n); localStorage.setItem('rtt_epoch', epoch());
     db.set('teams/t' + n, ID);
     render(true);
   };
