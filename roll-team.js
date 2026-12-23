@@ -33,8 +33,9 @@
       return;
     }
     const o = owner(myTeam);
-    if (!o) db.set('teams/t' + myTeam, ID);          // (re)claim after a refresh or a game reset
-    else if (o !== ID) {                              // someone else grabbed it
+    if (!o) {                                         // the claim is gone (the TV was reset): forget the team, never quietly take it back
+      myTeam = null; localStorage.removeItem('rtt_team'); notice = '';
+    } else if (o !== ID) {                              // someone else grabbed it
       myTeam = null; localStorage.removeItem('rtt_team');
       notice = 'That team was just taken by another phone. Pick another one.';
     }
