@@ -145,12 +145,13 @@
 
   // a shower of party emojis
   function confetti(n) {
-    const bits = ['🎉', '✨', '💖', '🎈', '⭐', '🌸'];
+    const bits = ['■', '◆', '▲', '●'];
     for (let i = 0; i < (n || 40); i++) {
       const s = document.createElement('span');
       s.className = 'confetti';
       s.textContent = bits[Math.floor(Math.random() * bits.length)];
       s.style.left = Math.random() * 100 + 'vw';
+      s.style.color = ['#e3ecf7', '#6fa3b0', '#c2406a'][Math.floor(Math.random() * 3)];
       s.style.fontSize = 18 + Math.random() * 22 + 'px';
       s.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
       s.style.animationDelay = Math.random() * 0.8 + 's';

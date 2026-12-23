@@ -18,7 +18,7 @@
   const ans = q => (LG().answers || {})['q' + q] || {};
   const orderOf = () => (S().order ? String(S().order).split(',').map(Number) : null);
   const LETTERS = 'ABCD';
-  let lastConfetti = '';
+  let lastConfetti = '', lastHtml = '';
 
   function totals() {
     const t = { 1: 0, 2: 0, 3: 0 };
@@ -130,17 +130,15 @@
       const answered = [1, 2, 3].filter(n => ans(q)['t' + n]).length, here = h.joined().length;
       if (h.db().now() >= (S().endsAt || 0) || (here > 0 && answered >= here)) h.db().set('laura/state/phase', 'closed');
     }
-    const t = h.$('timer');
     const left = (S().endsAt || 0) - h.db().now();
-    if (t) t.textContent = h.fmt(left);
-    RTT.setBar(left / ANSWER_MS, left < 10000);
+    h.hud(left, ANSWER_MS, 10000);
   }
 
   // ---- the screen ----
   function render() {
     const h = H(), $ = h.$, esc = h.esc;
     const { q, phase } = cur(), Q = QUESTIONS[q - 1], tot = totals();
-    $('roundLabel').textContent = phase === 'idle' || phase === 'final' ? NAME : `${NAME} • Question ${q} of ${TOTAL}`;
+    h.header(NAME, phase === 'idle' || phase === 'final' ? 0 : q);
 
     const optionsHtml = () => {
       if (Q.type !== 'choice') return '';
@@ -157,54 +155,44 @@
     } else if (phase === 'open' || phase === 'closed') {
       main = `<div class="cluetext"><b>Question ${q}</b>${esc(Q.text)}</div>${optionsHtml()}${hint}
               ${phase === 'open'
-                ? `<div id="timerlabel">Time left</div><div id="timer"></div><div class="bar" id="bar"><i></i></div>`
-                : `<div class="big" style="margin-top:24px">⏱️ Time's up!</div>`}`;
+                ? `<div class="hud"><div id="det"><i>ATTENTION</i><b></b></div><div id="timerlabel">TIME LEFT</div><div id="timer"></div><div class="bar" id="bar"><i></i></div></div>`
+                : `<div class="big" style="margin-top:24px">Time's up!</div>`}`;
     } else if (phase === 'revealed') {
       const r = (LG().result || {})['q' + q] || { shown: {} };
       const p = (LG().points || {})['q' + q] || {};
-      main = `<div class="cluetext" style="font-size:1.3rem;opacity:.8">${esc(Q.text)}</div>
-        ${[1, 2, 3].map(n => {
-          const g = r.shown['t' + n], pt = p['t' + n] || 0;
-          return `<div class="guessrow t${n}">Team ${n}: <b>${g ? esc(g) : '<i>(blank)</i>'}</b>
-                  <span class="${pt ? 'ok' : 'no'}">${pt ? '✔ +' + pt : '✘ 0'}</span></div>`;
-        }).join('')}
-        <div class="answerline">The correct answer is… <b>${esc(correctAnswerText(q))}</b></div>
-        ${q === 4 ? `<div class="fact"><b>Fun fact</b>${esc(FUN_FACT)}</div>` : ''}`;
+      const best = Math.max(0, ...[1, 2, 3].map(n => p['t' + n] || 0));
+      main = `<div class="cluetext rvq">${esc(Q.text)}</div>` + h.reveal({ key: 'l' + q + (S().openAt || 0), answer: correctAnswerText(q),
+        winners: best ? [1, 2, 3].filter(n => (p['t' + n] || 0) === best) : [],
+        rows: [1, 2, 3].map(n => ({ n, text: r.shown['t' + n], ok: (p['t' + n] || 0) > 0, pts: p['t' + n] || 0 })),
+        extra: q === 4 ? `<div class="fact"><b>Fun fact</b>${esc(FUN_FACT)}</div>` : '' });
     } else {
       const order = [1, 2, 3].sort((a, b) => tot[b] - tot[a]);
-      main = `<div class="big">🏆 ${NAME}: final scores</div>
-        ${order.map((n, i) => `<div class="guessrow t${n}">${['🥇', '🥈', '🥉'][i]} Team ${n}: <b>${tot[n]} points</b></div>`).join('')}
-        <div class="winner">${tot[order[0]] === tot[order[1]] ? "It's a tie at the top! 🎉" : 'Team ' + order[0] + ' wins! 🎉'}</div>`;
+      main = `<div class="big">${NAME}: final scores</div>
+        ${order.map((n, i) => `<div class="guessrow t${n}">${['1ST', '2ND', '3RD'][i]} Team ${n}: <b>${tot[n]} points</b></div>`).join('')}
+        <div class="winner">${tot[order[0]] === tot[order[1]] ? "It's a tie at the top!" : 'Team ' + order[0] + ' wins!'}</div>`;
     }
-    $('main').innerHTML = main;
+    if (main !== lastHtml) { $('main').innerHTML = main; lastHtml = main; }
     // confetti once when a question's results show (if anyone scored) and for the final scores
-    const key = phase === 'revealed' ? 'q' + q : phase === 'final' ? 'final' : '';
+    const key = phase === 'final' ? 'final' : '';
     if (key && key !== lastConfetti) {
       lastConfetti = key;
       const p = (LG().points || {})['q' + q] || {};
-      if (phase === 'final' || [1, 2, 3].some(n => p['t' + n] > 0)) RTT.confetti(phase === 'final' ? 70 : 40);
+      if (phase === 'final' || [1, 2, 3].some(n => p['t' + n] > 0)) setTimeout(() => RTT.confetti(phase === 'final' ? 70 : 40), phase === 'final' ? 0 : 8500);
     }
 
     const a = ans(q);
-    $('side').innerHTML = `
-      <div class="block"><h3>Teams</h3>${[1, 2, 3].map(n => {
-        const here = (h.G().teams || {})['t' + n];
-        const st = !here ? 'no phone yet' : phase === 'open' ? (a['t' + n] ? '✅ answered' : '✍️ thinking') : 'ready';
-        return `<div class="chip t${n}">Team ${n}<span>${st}</span></div>`;
-      }).join('')}</div>
-      <div class="block"><h3>Scores</h3>${[1, 2, 3].map(n =>
-        `<div class="score t${n}"><span>Team ${n}</span><b>${tot[n]}</b></div>`).join('')}</div>`;
+    $('side').innerHTML = h.side(a, phase, (LG().points || {})['q' + q]);
 
     let btns = '';
-    if (phase === 'idle') btns = `<button class="main" onclick="laStart(${q})">▶ Start question ${q}</button>`;
+    if (phase === 'idle') btns = `<button class="main" onclick="laStart(${q})">Start question ${q}</button>`;
     else if (phase === 'open') btns = `<button class="ghost" onclick="laEndNow()">End question now</button>`;
-    else if (phase === 'closed') btns = `<button class="main" onclick="laShow()">👀 Show results</button>`;
+    else if (phase === 'closed') btns = `<button class="main" onclick="laShow()">Show results</button>`;
     else if (phase === 'revealed') btns = q < TOTAL
-      ? `<button class="main" onclick="laStart(${q + 1})">▶ Start question ${q + 1}</button>`
-      : `<button class="main" onclick="laFinal()">🏆 Show final scores</button>`;
+      ? `<button class="main" onclick="laStart(${q + 1})">Start question ${q + 1}</button>`
+      : `<button class="main" onclick="laFinal()">Show final scores</button>`;
     const restart = ['open', 'closed', 'revealed'].includes(phase)
-      ? `<button class="ghost" onclick="laRestart()">↩ Restart question ${q}</button>` : '';
-    $('controls').innerHTML = `${btns}${restart}<button class="ghost" onclick="backToMenu()">☰ Back to menu</button><div class="spacer"></div><button class="ghost" onclick="resetGame()">Reset game</button>`;
+      ? `<button class="ghost" onclick="laRestart()">Restart question ${q}</button>` : '';
+    $('controls').innerHTML = `${btns}${restart}<button class="ghost" onclick="backToMenu()">Back to menu</button><div class="spacer"></div><button class="ghost" onclick="resetGame()">Reset game</button>`;
     tick();
   }
 

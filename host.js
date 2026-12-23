@@ -6,7 +6,7 @@
   const $ = id => document.getElementById(id);
   let db, G = {};
   const evaluated = new Set();
-  let lastConfetti = '';
+  let lastConfetti = '', lastHtml = '';
 
   const S = () => G.state || {};
   const cur = () => ({ round: S().round || 1, stage: S().stage || 'clue', phase: S().phase || 'idle' });
@@ -15,7 +15,69 @@
   const game = () => (G.lobby || {}).game;                     // which game is open (none = the menu)
   const inGame = () => game() === 'rolltapes';
   // what the other games' host files use to reach this page
-  window.HostAPI = { $, esc, fmt, joined, db: () => db, G: () => G };
+  window.HostAPI = { $, esc, fmt, joined, db: () => db, G: () => G, header, side, hud, reveal };
+
+  // top-left tag: the game's name, and (once it's running) which round we are in
+  function header(name, round, extra) {
+    $('roundLabel').innerHTML = `<span class="gname">${esc(name)}</span>` +
+      (round ? `<span class="rnd">ROUND ${round}${extra ? ' <i>//</i> ' + esc(extra) : ''}</span>` : '');
+  }
+  // "Show results": THE CORRECT ANSWER IS... -> the answer -> each team's answer -> the winner (all timed by CSS delays)
+  // "Show results": everything is on screen first; one click anywhere plays the answer, then CORRECT / WRONG, then the winner.
+  const goKeys = new Set();
+  function applyGo() {
+    const rv = document.querySelector('.reveal');
+    const on = !!rv && goKeys.has(rv.dataset.key);
+    if (rv) rv.classList.toggle('go', on);
+    document.body.classList.toggle('rv-go', on);
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#controls, button, a')) return;
+    const rv = document.querySelector('.reveal:not(.go)');
+    if (!rv) return;
+    goKeys.add(rv.dataset.key); applyGo();
+    if (rv.dataset.win === '1') setTimeout(() => RTT.confetti(40), 4200);
+  });
+  window.addEventListener('DOMContentLoaded', () => new MutationObserver(applyGo).observe($('main'), { childList: true }));
+  function reveal(o) {
+    const w = o.winners || [];
+        const rows = o.rows.map((r, i) => `<div class="rv-row" style="--k:${i}">
+        <div class="guessrow t${r.n} ${r.ok ? 'right' : 'wrong'}">
+          <b><small>TEAM ${r.n} GUESSED</small>${r.text ? esc(r.text) : '<i>(no answer)</i>'}</b>
+          <span class="${r.ok ? 'ok' : 'no'}">${r.ok ? 'CORRECT' + (r.pts ? ' +' + r.pts : '') : 'WRONG'}</span></div>
+        ${w.includes(r.n) ? `<div class="rv-badge" ><svg viewBox="0 0 24 24"><path d="M3 18 2 6l5 4 5-7 5 7 5-4-1 12z"/><rect x="4" y="20" width="16" height="2"/></svg><small>${w.length > 1 ? 'WINNERS' : 'WINNER'}</small></div>` : '<div></div>'}
+      </div>`).join('');
+    return `<div class="reveal" data-key="${esc(o.key)}" data-win="${w.length ? 1 : 0}">
+      <div class="rv-lead">THE CORRECT ANSWER IS<span>.</span><span>.</span><span>.</span></div>
+      <div class="rv-ans"><b>${esc(o.answer)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</div>
+      ${rows}
+      ${w.length ? '' : `<div class="rv-none">NOBODY GOT IT</div>`}
+      ${o.extra || ''}<div class="rv-hint">CLICK ANYWHERE TO REVEAL</div></div>`;
+  }
+  // the team cards on the right: who has answered, and the points each team won THIS round
+  function side(a, phase, pts) {
+    return [1, 2, 3].map(n => {
+      const here = (G.teams || {})['t' + n];
+      const st = !here ? ['NO PHONE', 'off'] : phase === 'open' ? (a['t' + n] ? ['ANSWERED', 'yes'] : ['THINKING', 'wait']) : ['READY', 'rdy'];
+      const p = phase === 'revealed' ? (pts || {})['t' + n] || 0 : '-';
+      return `<div class="tc t${n} ${st[1]}"><div class="tname">TEAM ${n}<span>${st[0]}</span></div>
+        <div class="tpts">POINTS WON THIS ROUND <b data-p="${p}"></b></div></div>`;
+    }).join('');
+  }
+  // the countdown: big number, health bar that drains, and the broken-TV warning for the last `warnMs`
+  function hud(left, total, warnMs) {
+    left = Math.max(0, left);
+    const t = $('timer'), bar = $('bar'), det = $('det');
+    if (t) t.textContent = fmt(left);
+    const f = Math.max(0, Math.min(1, left / total));
+    if (bar) { bar.style.setProperty('--f', f); bar.dataset.lvl = f > .5 ? 'hi' : f > .25 ? 'mid' : 'low'; }
+    if (t) t.classList.toggle('urgent', f <= .25);
+    if (det) {
+      const on = left > 0 && left <= warnMs;
+      det.classList.toggle('on', on);
+      if (on) { const s = Math.ceil(left / 1000), b = det.querySelector('b'); if (b.dataset.s !== String(s)) { b.dataset.s = s; b.textContent = b.dataset.t = 'DETONATION IN ' + s + ' SECONDS'; } }
+    }
+  }
 
   function totals() {
     const t = { 1: 0, 2: 0, 3: 0 };
@@ -72,12 +134,9 @@
   }
 
   function updateTimer() {
-    const t = $('timer');
-    if (!t || !db) return;
-    t.textContent = fmt((S().endsAt || 0) - db.now());
-    t.classList.toggle('urgent', !!S().firstCorrectAt);
-    RTT.setBar(((S().endsAt || 0) - db.now()) / (S().firstCorrectAt ? GRACE_MS : STAGE_MS), !!S().firstCorrectAt);
-    $('timerlabel').textContent = S().firstCorrectAt ? '⏰ Someone got it! 60 seconds for the others!' : 'Time left';
+    if (!$('timer') || !db) return;
+    hud((S().endsAt || 0) - db.now(), S().firstCorrectAt ? GRACE_MS : STAGE_MS, 60000);
+    $('timerlabel').textContent = S().firstCorrectAt ? 'SOMEONE GOT IT // 60 SECONDS FOR THE REST' : 'TIME LEFT';
   }
 
   // ----- buttons -----
@@ -140,8 +199,7 @@
     const { round, stage, phase } = cur();
     const c = CLUES[round - 1];
     const tot = totals();
-    $('roundLabel').textContent = phase === 'idle' || phase === 'final' ? '' :
-      `Round ${round} of ${TOTAL} • ${stage === 'hint' ? 'Hint round' : 'First clue'}`;
+    header('Roll the Tapes', phase === 'idle' || phase === 'final' ? 0 : round, stage === 'hint' ? 'Hint' : 'First clue');
 
     let main = '';
     if (phase === 'idle') {
@@ -151,64 +209,76 @@
       main = `<div class="cluetext"><b>Clue</b>${esc(c.clue)}</div>
               ${stage === 'hint' ? `<div class="hinttext"><b>Hint</b>${esc(c.hint)}</div>` : ''}
               ${phase === 'open'
-                ? `<div id="timerlabel"></div><div id="timer"></div><div class="bar" id="bar"><i></i></div>`
-                : `<div class="big" style="margin-top:24px">⏱️ Time's up!</div>`}`;
+                ? `<div class="hud"><div id="det"><i>ATTENTION</i><b></b></div><div id="timerlabel"></div><div id="timer"></div><div class="bar" id="bar"><i></i></div></div>`
+                : `<div class="big" style="margin-top:24px">Time's up!</div>`}`;
     } else if (phase === 'revealed') {
       const r = (G.result || {})['r' + round] || { guess: {}, ok: {}, winner: null };
       const pts = (G.points || {})['r' + round] || {};
-      main = `${[1, 2, 3].map(n => {
-        const g = r.guess['t' + n];
-        return `<div class="guessrow t${n}">Team ${n} guessed: <b>${g ? esc(g) : '<i>(blank)</i>'}</b>
-                 <span class="${r.ok['t' + n] ? 'ok' : 'no'}">${r.ok['t' + n] ? '✔ +' + (pts['t' + n] || 0) : '✘'}</span></div>`;
-      }).join('')}
-        <div class="answerline">The correct answer is… <b>${esc(TITLES[round - 1])}</b></div>
-        <div class="winner">${r.winner ? 'The winner is: Team ' + r.winner.slice(1) + ' 🎉' : 'Nobody got it this time 😅'}</div>`;
+      main = reveal({ key: 'r' + round + stage + (S().openAt || 0), answer: TITLES[round - 1], fast: true, winners: r.winner ? [Number(r.winner.slice(1))] : [],
+        rows: [1, 2, 3].map(n => ({ n, text: r.guess['t' + n], ok: r.ok['t' + n], pts: pts['t' + n] })) });
     } else {
       const order = [1, 2, 3].sort((a, b) => tot[b] - tot[a]);
-      main = `<div class="big">🏆 Final scores</div>
-        ${order.map((n, i) => `<div class="guessrow t${n}">${['🥇', '🥈', '🥉'][i]} Team ${n}: <b>${tot[n]} points</b></div>`).join('')}
-        <div class="winner">${tot[order[0]] === tot[order[1]] ? "It's a tie at the top! 🎉" : 'Team ' + order[0] + ' wins! 🎉'}</div>`;
+      main = `<div class="big">Final scores</div>
+        ${order.map((n, i) => `<div class="guessrow t${n}">${['1ST', '2ND', '3RD'][i]} Team ${n}: <b>${tot[n]} points</b></div>`).join('')}
+        <div class="winner">${tot[order[0]] === tot[order[1]] ? "It's a tie at the top!" : 'Team ' + order[0] + ' wins!'}</div>`;
     }
-    $('main').innerHTML = main;
+    if (main !== lastHtml) { $('main').innerHTML = main; lastHtml = main; }
     // confetti once per reveal (only if someone won) and for the final scores
-    const confettiKey = phase === 'revealed' ? 'r' + round + stage : phase === 'final' ? 'final' : '';
+    const confettiKey = phase === 'final' ? 'final' : '';
     if (confettiKey && confettiKey !== lastConfetti) {
       lastConfetti = confettiKey;
       const res = (G.result || {})['r' + round];
-      if (phase === 'final' || (res && res.winner)) RTT.confetti(phase === 'final' ? 70 : 40);
+      if (phase === 'final' || (res && res.winner)) setTimeout(() => RTT.confetti(phase === 'final' ? 70 : 40), phase === 'final' ? 0 : 8500);
     }
 
     const a = answersFor(round, stage);
-    $('side').innerHTML = `
-      <div class="block"><h3>Teams</h3>${[1, 2, 3].map(n => {
-        const here = (G.teams || {})['t' + n];
-        const st = !here ? 'no phone yet' : phase === 'open' ? (a['t' + n] ? '✅ answered' : '✍️ thinking') : 'ready';
-        return `<div class="chip t${n}">Team ${n}<span>${st}</span></div>`;
-      }).join('')}</div>
-      <div class="block"><h3>Scores</h3>${[1, 2, 3].map(n =>
-        `<div class="score t${n}"><span>Team ${n}</span><b>${tot[n]}</b></div>`).join('')}</div>`;
+    $('side').innerHTML = side(a, phase, (G.points || {})['r' + round]);
 
     let btns = '';
     if (phase === 'idle') {
-      btns = `<button class="main" onclick="startRound(${round})">▶ Start round ${round}</button>`;
+      btns = `<button class="main" onclick="startRound(${round})">Start round ${round}</button>`;
     } else if (phase === 'open') {
       btns = `<button class="ghost" onclick="endEarly()">End round now</button>`;
     } else if (phase === 'closed') {
       const e = evalRound();
       const anyCorrect = [1, 2, 3].some(n => e[n].ok);
       btns = (anyCorrect || stage === 'hint')
-        ? `<button class="main" onclick="showResults()">👀 Show results</button>`
-        : `<button class="main" onclick="showHint()">💡 Nobody got it: show the hint</button>`;
+        ? `<button class="main" onclick="showResults()">Show results</button>`
+        : `<button class="main" onclick="showHint()">Nobody got it: show the hint</button>`;
     } else if (phase === 'revealed') {
       btns = round < TOTAL
-        ? `<button class="main" onclick="startRound(${round + 1})">▶ Start round ${round + 1}</button>`
-        : `<button class="main" onclick="showFinal()">🏆 Show final scores</button>`;
+        ? `<button class="main" onclick="startRound(${round + 1})">Start round ${round + 1}</button>`
+        : `<button class="main" onclick="showFinal()">Show final scores</button>`;
     }
     const restart = (phase === 'open' || phase === 'closed' || phase === 'revealed')
-      ? `<button class="ghost" onclick="restartRound()">↩ Restart round ${round}</button>` : '';
-    $('controls').innerHTML = `${btns}${restart}<button class="ghost" onclick="backToMenu()">☰ Back to menu</button><div class="spacer"></div><button class="ghost" onclick="resetGame()">Reset game</button>`;
+      ? `<button class="ghost" onclick="restartRound()">Restart round ${round}</button>` : '';
+    $('controls').innerHTML = `${btns}${restart}<button class="ghost" onclick="backToMenu()">Back to menu</button><div class="spacer"></div><button class="ghost" onclick="resetGame()">Reset game</button>`;
     updateTimer();
   }
+
+  // quiet glitch in the background: a few pixel blocks flickering along the edges, and thin slices that jump now and then
+  (function () {
+    const fx = $('bgfx'); if (!fx) return;
+    const r = (a, b) => a + Math.random() * (b - a);
+    const cols = ['255,79,163', '111,163,176', '228,114,255', '47,184,240'];
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('i'), left = Math.random() < .5;
+      s.className = 'px';
+      s.style.cssText = `top:${r(2, 96)}%;${left ? 'left' : 'right'}:${r(0, 7)}vw;width:${r(8, 34)}px;height:${r(8, 34)}px;--c:${cols[i % cols.length]};--t:${r(4, 11)}s;--dl:${-r(0, 11)}s`;
+      fx.appendChild(s);
+    }
+    for (let i = 0; i < 7; i++) {      // short bars that tear sideways, mostly near the edges
+      const s = document.createElement('u'), left = Math.random() < .5;
+      s.style.cssText = `top:${r(3, 97)}%;${left ? 'left' : 'right'}:${r(0, 12)}vw;width:${r(40, 150)}px;height:${r(3, 9)}px;--c:${cols[i % cols.length]};--t:${r(5, 12)}s;--dl:${-r(0, 12)}s`;
+      fx.appendChild(s);
+    }
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('b');
+      s.className = 'sl';
+      s.style.cssText = `top:${r(8, 92)}%;height:${r(2, 7)}px;--t:${r(8, 15)}s;--dl:${-r(0, 15)}s`;
+      fx.appendChild(s);
+    }
+  })();
 
   RTT.connect().then(d => {
     db = d;

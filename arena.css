@@ -1,0 +1,362 @@
+/* Host screen while a game is running: Cyberpunk: Edgerunners.
+   Dark city night, hot yellow / cyan / magenta, cut corners, scanlines, a health-bar countdown
+   and a broken-TV warning for the last minute. Only applies when a game is open (not the menu). */
+body.host:not(.party-on) {
+  --ink: #e9fbff; --cream: #0b0d1c; --y: #fcee0a; --cy: #19d3e6; --mg: #ff2a6d; --red: #ff2a6d;
+  --cut: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  --cut-s: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  font-family: 'Share Tech Mono', 'Fredoka', monospace; color: #e9fbff;
+  background: radial-gradient(ellipse at 15% 0%, rgba(255, 42, 109, .22), transparent 45%),
+              radial-gradient(ellipse at 90% 100%, rgba(25, 211, 230, .2), transparent 50%), #060713 fixed;
+}
+body.host:not(.party-on)::before { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 1; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 4px); }
+body.host:not(.party-on)::after { content: ""; position: fixed; left: 0; right: 0; top: -10%; height: 10%; z-index: 61; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(180deg, transparent, rgba(25, 211, 230, .08) 70%, rgba(140, 250, 255, .22) 98%, transparent); animation: ar-sweep 7s linear infinite; }
+@keyframes ar-sweep { to { top: 104%; } }
+
+/* team colours */
+.host:not(.party-on) .t1 { --c: #ff2a6d; }
+.host:not(.party-on) .t2 { --c: #19d3e6; }
+.host:not(.party-on) .t3 { --c: #fcee0a; }
+
+/* ----- top bar: game name + round ----- */
+.host:not(.party-on) .topbar { align-items: stretch; gap: 16px; }
+.host:not(.party-on) .logo { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.3rem; letter-spacing: .18em; text-transform: uppercase; color: #060713;
+  background: var(--y); border: 0; border-radius: 0; box-shadow: none; transform: none; clip-path: var(--cut-s); padding: 14px 26px; display: flex; align-items: center; }
+.host:not(.party-on) .logo span { display: none; }
+.host:not(.party-on) #roundLabel { font-family: 'Orbitron', sans-serif; border: 0; border-radius: 0; background: none; padding: 0; display: flex; align-items: stretch; gap: 10px; flex: 1; min-width: 0; }
+.host:not(.party-on) #roundLabel .gname { flex: 1; min-width: 0; display: flex; align-items: center; padding: 8px 28px; font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 2.4rem); letter-spacing: .08em; text-transform: uppercase; color: var(--cy);
+  background: linear-gradient(100deg, rgba(25, 211, 230, .16), rgba(25, 211, 230, .02)); border-left: 4px solid var(--cy); clip-path: var(--cut-s);
+  text-shadow: 3px 2px 0 rgba(255, 42, 109, .75), 0 0 18px rgba(25, 211, 230, .6); }
+.host:not(.party-on) #roundLabel .rnd { display: flex; align-items: center; padding: 8px 26px; font-weight: 900; font-size: clamp(1.2rem, 2.1vw, 2rem); letter-spacing: .12em; white-space: nowrap; color: #060713; background: var(--mg); clip-path: var(--cut-s); }
+.host:not(.party-on) #roundLabel .rnd i { font-style: normal; opacity: .6; margin: 0 .3em; }
+
+/* ----- the main panel ----- */
+.host:not(.party-on) .panel { position: relative; background: linear-gradient(160deg, rgba(14, 18, 40, .93), rgba(8, 9, 22, .93)); border: 0; border-radius: 0; box-shadow: none; clip-path: var(--cut); padding: 28px 34px; }
+.host:not(.party-on) .panel::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: 2px solid rgba(25, 211, 230, .55); clip-path: var(--cut); }
+.host:not(.party-on) .panel::after { content: "// LIVE"; position: absolute; right: 30px; bottom: 8px; font-size: .8rem; letter-spacing: .3em; color: rgba(25, 211, 230, .5); }
+.host:not(.party-on) .big { font-family: 'Orbitron', sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: var(--y); text-shadow: 3px 2px 0 rgba(255, 42, 109, .7); }
+.host:not(.party-on) .sub { opacity: .8; color: #9ec9d3; }
+.host:not(.party-on) .cluetext { color: #f1fdff; }
+.host:not(.party-on) .hinttext { border-top: 2px dashed var(--mg); color: #f1fdff; }
+.host:not(.party-on) .cluebox b, .host:not(.party-on) .cluetext b, .host:not(.party-on) .hinttext b, .host:not(.party-on) .fact b {
+  border: 0; border-radius: 0; background: var(--cy); color: #060713; font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: .2em; clip-path: var(--cut-s); padding: 3px 16px; }
+.host:not(.party-on) .hinttext b { background: var(--y); }
+.host:not(.party-on) .optrow { background: rgba(25, 211, 230, .07); border: 0; border-left: 4px solid var(--cy); border-radius: 0; clip-path: var(--cut-s); }
+.host:not(.party-on) .optrow b { background: var(--cy); color: #060713; border: 0; border-radius: 0; font-family: 'Orbitron', sans-serif; font-weight: 900; }
+.host:not(.party-on) .foodpic { border-radius: 0; clip-path: var(--cut); outline: 2px solid var(--cy); }
+
+/* results */
+.host:not(.party-on) .guessrow { background: linear-gradient(100deg, color-mix(in srgb, var(--c) 30%, transparent), rgba(8, 9, 22, .6)); border: 0; border-left: 6px solid var(--c); border-radius: 0; box-shadow: none; clip-path: var(--cut-s); }
+.host:not(.party-on) .guessrow span { background: none; border: 2px solid currentColor; border-radius: 0; }
+.host:not(.party-on) .guessrow .ok { color: #3dffa8; }
+.host:not(.party-on) .guessrow .no { color: var(--mg); }
+.host:not(.party-on) .answerline b { background: var(--y); color: #060713; border: 0; border-radius: 0; clip-path: var(--cut-s); padding: 0 16px; }
+.host:not(.party-on) .winner { background: var(--mg); color: #060713; border: 0; border-radius: 0; box-shadow: none; clip-path: var(--cut); font-family: 'Orbitron', sans-serif; font-weight: 900; }
+.host:not(.party-on) .fact { background: rgba(255, 42, 109, .12); border: 0; border-left: 4px solid var(--mg); border-radius: 0; }
+
+/* ----- the countdown ----- */
+.host:not(.party-on) .hud { margin-top: 26px; }
+.host:not(.party-on) #timerlabel { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: .3em; color: var(--cy); margin-top: 8px; }
+.host:not(.party-on) #timerlabel:empty { display: none; }
+.host:not(.party-on) #timer { font-family: 'Orbitron', sans-serif; font-weight: 900; color: var(--y); text-shadow: 0 0 22px rgba(252, 238, 10, .5), 3px 2px 0 rgba(255, 42, 109, .6); }
+.host:not(.party-on) #timer.urgent { color: var(--mg); text-shadow: 0 0 24px rgba(255, 42, 109, .7), -3px 0 0 rgba(25, 211, 230, .6); animation: ar-pulse .9s steps(2, end) infinite; }
+@keyframes ar-pulse { 50% { opacity: .55; } }
+
+/* health bar: the fill drains, a pale "damage" trail follows a moment behind */
+.host:not(.party-on) .bar { --f: 1; position: relative; height: 38px; margin-top: 10px; border: 0; border-radius: 0; background: rgba(255, 255, 255, .06); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  outline: 2px solid rgba(25, 211, 230, .6); outline-offset: -2px; overflow: hidden; --bc: var(--cy); }
+.host:not(.party-on) .bar[data-lvl="mid"] { --bc: var(--y); }
+.host:not(.party-on) .bar[data-lvl="low"] { --bc: var(--mg); }
+.host:not(.party-on) .bar::before { content: ""; position: absolute; inset: 5px; width: calc((100% - 10px) * var(--f)); background: #fff; opacity: .85; transition: width 1.1s .35s ease-out; }
+.host:not(.party-on) .bar i { position: absolute; inset: 5px auto 5px 5px; width: calc((100% - 10px) * var(--f)); height: auto; transition: width .25s linear, background .4s;
+  background: repeating-linear-gradient(90deg, var(--bc) 0 22px, transparent 22px 26px); box-shadow: 0 0 18px var(--bc); }
+.host:not(.party-on) .bar[data-lvl="low"] { animation: ar-bar-low .6s steps(2, end) infinite; }
+@keyframes ar-bar-low { 50% { outline-color: var(--mg); } }
+
+/* broken-TV warning */
+#det { display: none; }
+.host:not(.party-on) #det.on { display: block; position: relative; margin: 0 0 14px; padding: 14px 24px 16px; text-align: center; font-family: 'Orbitron', sans-serif; font-weight: 900; text-transform: uppercase; color: #fff;
+  background: rgba(255, 42, 109, .16); border: 2px solid var(--mg); clip-path: var(--cut-s); overflow: hidden; animation: ar-tv 3.2s steps(1, end) infinite; }
+#det i { display: block; font-style: normal; font-size: clamp(1rem, 1.6vw, 1.5rem); letter-spacing: .5em; color: var(--y); text-shadow: 2px 0 var(--mg), -2px 0 var(--cy); animation: ar-flick 1.7s steps(1, end) infinite; }
+#det b { position: relative; display: block; font-size: clamp(1.5rem, 3.2vw, 3rem); letter-spacing: .06em; line-height: 1.15; text-shadow: 3px 0 var(--mg), -3px 0 var(--cy); animation: ar-slice 2.3s steps(1, end) infinite; }
+#det b::before, #det b::after { content: attr(data-t); position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
+#det b::before { color: var(--cy); animation: ar-sliceA 1.9s steps(1, end) infinite; }
+#det b::after { color: var(--mg); animation: ar-sliceB 2.6s steps(1, end) infinite; }
+#det::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 2px, transparent 2px 5px); animation: ar-roll 1.4s linear infinite; }
+@keyframes ar-roll { to { background-position: 0 25px; } }
+@keyframes ar-tv { 0%, 62%, 100% { transform: none; filter: none; } 63% { transform: translateX(-9px) skewX(6deg); filter: hue-rotate(40deg) brightness(1.5); } 65% { transform: translateX(7px); filter: none; } 80% { transform: translateY(-3px) skewX(-4deg); filter: brightness(.6); } 82% { transform: none; filter: contrast(2); } 90% { opacity: .35; } 91% { opacity: 1; } }
+@keyframes ar-flick { 0%, 40%, 44%, 100% { opacity: 1; } 41% { opacity: .1; } 42% { opacity: .9; } 43% { opacity: 0; } }
+@keyframes ar-slice { 0%, 55%, 100% { clip-path: none; transform: none; } 56% { clip-path: inset(10% 0 55% 0); transform: translateX(-14px); } 58% { clip-path: inset(60% 0 8% 0); transform: translateX(16px); } 60% { clip-path: none; transform: skewX(10deg); } }
+@keyframes ar-sliceA { 0%, 30%, 100% { clip-path: inset(0 0 100% 0); transform: none; } 31% { clip-path: inset(15% 0 60% 0); transform: translateX(-8px); } 35% { clip-path: inset(55% 0 20% 0); transform: translateX(6px); } 38% { clip-path: inset(0 0 100% 0); } 74% { clip-path: inset(40% 0 35% 0); transform: translateX(-12px); } 77% { clip-path: inset(0 0 100% 0); } }
+@keyframes ar-sliceB { 0%, 18%, 100% { clip-path: inset(0 0 100% 0); transform: none; } 19% { clip-path: inset(65% 0 10% 0); transform: translateX(10px); } 23% { clip-path: inset(5% 0 75% 0); transform: translateX(-7px); } 26% { clip-path: inset(0 0 100% 0); } 88% { clip-path: inset(30% 0 40% 0); transform: translateX(13px); } 91% { clip-path: inset(0 0 100% 0); } }
+
+/* ----- the team cards ----- */
+.host:not(.party-on) aside h3 { font-family: 'Orbitron', sans-serif; letter-spacing: .3em; color: var(--cy); font-size: .9rem; }
+.host:not(.party-on) .chip, .host:not(.party-on) .score { position: relative; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 26%, transparent), rgba(8, 9, 22, .8)); border: 0; border-left: 6px solid var(--c); border-radius: 0; box-shadow: none; clip-path: var(--cut-s); color: #fff; font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.host:not(.party-on) .chip { padding: 14px 16px; font-size: 1.15rem; }
+.host:not(.party-on) .chip span { font-family: 'Share Tech Mono', monospace; font-size: .85rem; letter-spacing: .14em; border-radius: 0; background: rgba(255, 255, 255, .1); color: #b8d4db; padding: 3px 12px; display: inline-flex; align-items: center; gap: 8px; }
+.host:not(.party-on) .chip span::before { content: ""; width: 9px; height: 9px; background: currentColor; }
+.host:not(.party-on) .chip.wait span::before { animation: ar-pulse 1s steps(2, end) infinite; }
+.host:not(.party-on) .chip.yes { background: linear-gradient(100deg, rgba(61, 255, 168, .3), rgba(8, 9, 22, .8)); box-shadow: 0 0 22px rgba(61, 255, 168, .2); }
+.host:not(.party-on) .chip.yes span { background: #3dffa8; color: #04150d; }
+.host:not(.party-on) .chip.off { opacity: .5; }
+.host:not(.party-on) .score b { font-family: 'Orbitron', sans-serif; font-weight: 900; color: var(--c); font-size: 1.8rem; }
+
+/* ----- the control strip ----- */
+.host:not(.party-on) #controls { background: rgba(6, 7, 19, .96); border-top: 2px solid var(--cy); box-shadow: 0 -8px 30px rgba(25, 211, 230, .12); }
+.host:not(.party-on) #controls button, .host:not(.party-on) button.ghost { font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; border: 0; border-radius: 0; box-shadow: none; clip-path: var(--cut-s); background: rgba(25, 211, 230, .14); color: var(--cy); padding: 13px 24px; font-size: .95rem; }
+.host:not(.party-on) #controls button:hover:not(:disabled) { background: rgba(25, 211, 230, .3); }
+.host:not(.party-on) #controls button.main { background: var(--y); color: #060713; font-size: 1.15rem; padding: 15px 34px; }
+.host:not(.party-on) #controls button.main:hover:not(:disabled) { background: #fff7a0; }
+.host:not(.party-on) #controls button:active:not(:disabled) { transform: translateY(2px); filter: brightness(1.4) hue-rotate(-15deg); }
+#badge { font-family: 'Share Tech Mono', monospace; }
+
+/* ----- "Show results": the answer, then each team, then the winner, one after the other ----- */
+@keyframes rv-in { from { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rv-glitch { 0% { opacity: 0; transform: translateX(-30px) skewX(20deg); clip-path: inset(0 0 60% 0); } 25% { opacity: 1; transform: translateX(14px); clip-path: inset(50% 0 0 0); } 50% { transform: translateX(-8px); clip-path: none; } 100% { opacity: 1; transform: none; } }
+@keyframes rv-dots { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.host:not(.party-on) .reveal > * { opacity: 0; animation: rv-in .5s var(--d, 0s) ease-out forwards; }
+.host:not(.party-on) .rv-lead { font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: .28em; font-size: clamp(1.1rem, 2vw, 1.8rem); color: var(--cy); }
+.host:not(.party-on) .rv-lead span { animation: rv-dots 1s infinite; } .rv-lead span:nth-child(2) { animation-delay: .2s !important; } .rv-lead span:nth-child(3) { animation-delay: .4s !important; }
+.host:not(.party-on) .reveal > .rv-ans { margin: 12px 0 20px; animation-name: rv-glitch; animation-duration: .55s; }
+.host:not(.party-on) .rv-ans b { display: inline-block; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.15em; text-transform: uppercase; box-shadow: 0 0 30px rgba(252, 238, 10, .45); }
+.host:not(.party-on) .rv-ans small { display: block; margin-top: 8px; font-size: .5em; color: #9ec9d3; letter-spacing: .1em; }
+.host:not(.party-on) .reveal .guessrow { animation: rv-in .5s var(--d) ease-out forwards; margin: 8px 0; }
+.host:not(.party-on) .guessrow em { font-style: normal; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: .8em; letter-spacing: .12em; color: var(--c); min-width: 6.5em; }
+.host:not(.party-on) .guessrow b { flex: 1; }
+.host:not(.party-on) .guessrow.right { box-shadow: inset 0 0 40px rgba(61, 255, 168, .1); }
+.host:not(.party-on) .guessrow.wrong { filter: saturate(.6); }
+.host:not(.party-on) .reveal > .winner { display: block; text-align: center; margin-top: 20px; font-size: clamp(1.6rem, 3.6vw, 3.4rem); animation-name: rv-glitch; animation-duration: .6s; box-shadow: 0 0 40px rgba(255, 42, 109, .5); }
+.host:not(.party-on) .winner.none { background: rgba(255, 255, 255, .12); color: #b8d4db; box-shadow: none; }
+.host:not(.party-on) .winner small { display: block; font-family: 'Share Tech Mono', monospace; font-weight: 400; font-size: .32em; letter-spacing: .3em; opacity: .75; }
+.host:not(.party-on) .rvq { font-size: 1.2rem; opacity: .65; margin-bottom: 16px; }
+
+/* =====================================================================
+   v2: layout after the Design/Rename.jpg mock-up, colours moved to
+   Edgerunners night-city (hot pink, orange, dark red, deep sky blue).
+   Kept from v1: the background, the blue frame, the game-name block, the bottom bar.
+   ===================================================================== */
+body.host:not(.party-on) {
+  --y: #ff8a3d; --mg: #ff3d8b;
+  --grad: linear-gradient(100deg, #141a36 0%, #2a2d52 28%, #bf3550 72%, #ffb79c 100%);
+  --glitch: 3px 2px 0 #19d3e6, 0 0 16px rgba(228, 90, 255, .5);
+}
+.host:not(.party-on) .t1 { --c: #ff4fa3; --g1: #c9566f; --g2: #5a1f5a; }
+.host:not(.party-on) .t2 { --c: #2fb8f0; --g1: #1e6f9a; --g2: #0c1a46; }
+.host:not(.party-on) .t3 { --c: #ff8a3d; --g1: #1a1018; --g2: #c0641c; }
+
+/* top bar: BDAY GAMES | game name | round */
+.host:not(.party-on) .logo { background: var(--grad); color: #e472ff; text-shadow: var(--glitch); clip-path: none; font-size: clamp(1.6rem, 3vw, 2.8rem); letter-spacing: .06em; padding: 8px 40px; }
+.host:not(.party-on) .topbar { gap: 0; align-items: stretch; }
+.host:not(.party-on) #roundLabel { gap: 0; }
+.host:not(.party-on) #roundLabel::before { content: ""; width: 5px; background: #cfe6ea; margin: 0 14px 0 22px; flex: none; }
+.host:not(.party-on) #roundLabel .gname { clip-path: none; border-left: 0; margin-right: 24px; color: #e472ff; text-shadow: var(--glitch); }
+.host:not(.party-on) #roundLabel .rnd { background: var(--grad); clip-path: none; color: #e472ff; text-shadow: var(--glitch); min-width: 15%; justify-content: center; }
+.host:not(.party-on) #roundLabel:empty::before { display: none; }
+
+/* the frame stays blue; a little less pure cyan on the fill */
+.host:not(.party-on) .panel::after { content: ""; }
+
+/* ---- results, laid out like the mock-up ---- */
+.host:not(.party-on) .reveal { padding: 0 6%; }
+.host:not(.party-on) .reveal > .rv-lead { margin: 0 auto 14px; max-width: 78%; text-align: center; font-weight: 900; font-size: clamp(1.1rem, 2.4vw, 2.2rem); letter-spacing: .1em;
+  color: #e472ff; text-shadow: var(--glitch); background: var(--grad); padding: 12px 20px; }
+.host:not(.party-on) .reveal > .rv-ans { margin: 0 auto 26px; max-width: 78%; text-align: center; background: linear-gradient(180deg, #a5c4cc, #86aab3); padding: 14px 20px; animation-name: rv-glitch; animation-duration: .55s; }
+.host:not(.party-on) .rv-ans b { background: none; clip-path: none; box-shadow: none; padding: 0; display: block; font-size: clamp(1.6rem, 3.6vw, 3.4rem); color: #5a1f5a; text-shadow: 3px 2px 0 #19d3e6; }
+.host:not(.party-on) .rv-ans small { color: #2a3a52; font-size: clamp(.9rem, 1.3vw, 1.2rem); }
+.host:not(.party-on) .rv-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 16px; align-items: stretch; margin: 10px 0; opacity: 0; animation: rv-in .5s var(--d, 0s) ease-out forwards; }
+.host:not(.party-on) .reveal .rv-row .guessrow { margin: 0; animation: none; opacity: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; clip-path: none; border: 0;
+  background: linear-gradient(90deg, var(--g1), var(--g2)); padding: 10px 22px; font-size: clamp(1.05rem, 1.9vw, 1.8rem); box-shadow: none; }
+.host:not(.party-on) .rv-row .guessrow b { flex: 1; min-width: 0; font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: .04em; color: #f0b6ff; text-shadow: 3px 2px 0 #19d3e6; overflow-wrap: anywhere; }
+.host:not(.party-on) .rv-row .guessrow span { flex: none; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: .62em; letter-spacing: .14em; padding: 4px 12px; background: rgba(6, 7, 19, .7); border: 0; }
+.host:not(.party-on) .rv-row .guessrow .ok { color: #7dffd0; }
+.host:not(.party-on) .rv-row .guessrow .no { color: #ff7aa8; }
+.host:not(.party-on) .rv-row .guessrow.wrong { filter: saturate(.55) brightness(.85); }
+.host:not(.party-on) .rv-badge { opacity: 0; display: grid; place-items: center; align-content: center; gap: 2px; background: linear-gradient(160deg, #ff3d8b, #ff8a3d); color: #1a0812; box-shadow: 0 0 28px rgba(255, 61, 139, .6); animation: rv-glitch .6s var(--d, 0s) ease-out forwards; }
+.host:not(.party-on) .rv-badge svg { width: 38px; height: 38px; fill: currentColor; }
+.host:not(.party-on) .rv-badge small { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: .62rem; letter-spacing: .16em; }
+.host:not(.party-on) .rv-none { text-align: center; margin-top: 14px; font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: .25em; color: #b8c4e0; opacity: 0; animation: rv-in .5s var(--d, 0s) forwards; }
+.host:not(.party-on) .reveal > .fact { background: rgba(255, 61, 139, .12); border-left-color: var(--mg); margin-top: 18px; }
+
+/* ---- side: team name block, then the points won this round ---- */
+.host:not(.party-on) .tc { position: relative; padding-left: 20px; margin-bottom: 26px; }
+.host:not(.party-on) .tc::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #cfe6ea; }
+.host:not(.party-on) .tname { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(1.3rem, 2vw, 1.9rem); letter-spacing: .06em;
+  color: #f0b6ff; text-shadow: 3px 2px 0 #19d3e6; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 45%, #1d3340), color-mix(in srgb, var(--c) 12%, #0c1220)); border-bottom: 3px solid var(--c); }
+.host:not(.party-on) .tname span { font-family: 'Share Tech Mono', monospace; font-weight: 400; font-size: .5em; letter-spacing: .14em; color: #cfe6ea; text-shadow: none; background: rgba(6, 7, 19, .55); padding: 3px 10px; display: inline-flex; align-items: center; gap: 7px; }
+.host:not(.party-on) .tname span::before { content: ""; width: 8px; height: 8px; background: currentColor; }
+.host:not(.party-on) .tc.wait .tname span::before { animation: ar-pulse 1s steps(2, end) infinite; }
+.host:not(.party-on) .tc.yes .tname span { background: #7dffd0; color: #04150d; }
+.host:not(.party-on) .tc.off { opacity: .5; }
+.host:not(.party-on) .tpts { margin-top: 8px; font-family: 'Share Tech Mono', monospace; font-size: 1rem; letter-spacing: .12em; color: #b8c4e0; }
+.host:not(.party-on) .tpts b { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.5rem; color: var(--c); margin-left: 8px; }
+
+/* orange/pink instead of yellow */
+.host:not(.party-on) #controls button.main { background: linear-gradient(100deg, #ff3d8b, #ff8a3d); color: #1a0812; }
+.host:not(.party-on) #controls button.main:hover:not(:disabled) { filter: brightness(1.15); background: linear-gradient(100deg, #ff3d8b, #ff8a3d); }
+.host:not(.party-on) .logo { color: #e472ff; }
+
+/* =====================================================================
+   v3: back to the cut-corner shapes, calmer type, a better colour for the answer box
+   ===================================================================== */
+body.host:not(.party-on) {
+  --cut-m: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  --soft: 0 0 14px rgba(255, 79, 163, .55), 2px 1px 0 rgba(25, 211, 230, .65);   /* a gentle glow + a thin cyan edge, not a heavy offset */
+}
+/* cut corners everywhere */
+.host:not(.party-on) .logo, .host:not(.party-on) #roundLabel .gname, .host:not(.party-on) #roundLabel .rnd,
+.host:not(.party-on) .reveal > .rv-lead, .host:not(.party-on) .reveal > .rv-ans,
+.host:not(.party-on) .reveal .rv-row .guessrow, .host:not(.party-on) .rv-badge, .host:not(.party-on) .tname { clip-path: var(--cut-m); }
+.host:not(.party-on) .tname { clip-path: var(--cut-s); }
+.host:not(.party-on) .tname span, .host:not(.party-on) .rv-row .guessrow span { clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px)); }
+
+/* nicer lettering */
+.host:not(.party-on) .logo, .host:not(.party-on) #roundLabel .gname, .host:not(.party-on) #roundLabel .rnd,
+.host:not(.party-on) .rv-lead, .host:not(.party-on) .tname { color: #ffe4f5; text-shadow: var(--soft); }
+.host:not(.party-on) .logo, .host:not(.party-on) #roundLabel .gname { font-weight: 700; letter-spacing: .1em; }
+.host:not(.party-on) .rv-lead { font-weight: 700; letter-spacing: .16em; font-size: clamp(1rem, 2vw, 1.8rem); }
+.host:not(.party-on) .tname { font-weight: 700; letter-spacing: .12em; }
+.host:not(.party-on) .tpts { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 1.15rem; letter-spacing: .1em; }
+
+/* the answer box: dark wine into hot pink/orange, instead of pale teal */
+.host:not(.party-on) .reveal > .rv-ans { background: linear-gradient(100deg, #2a0a1f 0%, #7a1636 45%, #e0457b 100%); box-shadow: inset 0 0 0 2px rgba(255, 138, 61, .55); }
+.host:not(.party-on) .rv-ans b { color: #fff; font-weight: 700; letter-spacing: .08em; text-shadow: 0 0 20px rgba(255, 138, 61, .8), 2px 1px 0 rgba(25, 211, 230, .6); }
+.host:not(.party-on) .rv-ans small { color: #ffc9a8; font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: .14em; }
+
+/* team rows: small label, big readable guess */
+.host:not(.party-on) .rv-row .guessrow b { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.35em; letter-spacing: .03em; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); line-height: 1.1; }
+.host:not(.party-on) .rv-row .guessrow b small { display: block; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: .5em; letter-spacing: .2em; color: #ffd1ea; text-shadow: none; margin-bottom: 3px; opacity: .9; }
+.host:not(.party-on) .rv-row .guessrow b i { opacity: .6; font-weight: 500; }
+.host:not(.party-on) .rv-row .guessrow span { font-size: .55em; }
+.host:not(.party-on) .t1 { --g1: #c2406a; --g2: #4a1450; }
+.host:not(.party-on) .t2 { --g1: #1d6fa0; --g2: #0b1840; }
+.host:not(.party-on) .t3 { --g1: #d6702a; --g2: #4a1218; }
+.host:not(.party-on) .reveal > .rv-lead { color: #ffe4f5; text-shadow: var(--soft); font-weight: 700; }
+
+/* =====================================================================
+   v4: results wait for a click. Everything is on screen first; one click anywhere
+   plays: the answer -> CORRECT / WRONG on each team -> the winner symbol.
+   ===================================================================== */
+.host:not(.party-on) .reveal > *, .host:not(.party-on) .rv-row { opacity: 1; animation: none; }
+.host:not(.party-on) .reveal > .rv-ans { animation: none; }
+/* the answer box is there, but empty, until the click */
+.host:not(.party-on) .reveal:not(.go) .rv-ans b, .host:not(.party-on) .reveal:not(.go) .rv-ans small { opacity: 0; }
+.host:not(.party-on) .reveal:not(.go) .rv-ans::before { content: "? ? ?"; display: block; text-align: center; font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: .5em; font-size: clamp(1.4rem, 3vw, 2.8rem); color: rgba(255, 228, 245, .35); animation: ar-pulse 1.4s steps(2, end) infinite; }
+.host:not(.party-on) .reveal.go .rv-ans b, .host:not(.party-on) .reveal.go .rv-ans small { animation: rv-glitch .6s .1s ease-out both; }
+/* CORRECT / WRONG tags, one team after the other */
+.host:not(.party-on) .reveal:not(.go) .rv-row .guessrow span { opacity: 0; }
+.host:not(.party-on) .reveal.go .rv-row .guessrow span { animation: rv-in .5s calc(1.4s + var(--k, 0) * .6s) ease-out both; }
+.host:not(.party-on) .reveal.go .rv-row .guessrow.wrong { transition: filter .6s calc(1.4s + var(--k, 0) * .6s); }
+.host:not(.party-on) .reveal:not(.go) .rv-row .guessrow.wrong { filter: none; }
+/* winner symbol, last */
+.host:not(.party-on) .reveal:not(.go) .rv-badge { opacity: 0; animation: none; }
+.host:not(.party-on) .reveal.go .rv-badge { animation: rv-glitch .6s 3.6s ease-out both; }
+.host:not(.party-on) .reveal:not(.go) .rv-none, .host:not(.party-on) .reveal:not(.go) > .fact { opacity: 0; }
+.host:not(.party-on) .reveal.go .rv-none { animation: rv-in .5s 3.6s both; }
+.host:not(.party-on) .reveal.go > .fact { animation: rv-in .5s 4.6s both; }
+/* little prompt */
+.host:not(.party-on) .rv-hint { text-align: center; margin-top: 18px; font-family: 'Share Tech Mono', monospace; letter-spacing: .3em; font-size: .95rem; color: var(--cy); animation: ar-pulse 1.4s steps(2, end) infinite; }
+.host:not(.party-on) .reveal.go .rv-hint { display: none; }
+/* team points in the side panel: dash until the click, then they appear */
+.host:not(.party-on) .tpts b::before { content: "-"; }
+.host:not(.party-on) .tpts b[data-p="-"]::before { content: "-"; }
+body.rv-go.host:not(.party-on) .tpts b::before { content: attr(data-p); animation: rv-in .5s 2s both; }
+
+/* =====================================================================
+   v5: muted. Only "Bday Games", the game name, the round tag and the team colours stay colourful.
+   Everything else is slate / steel blue. Reveals pop instead of fading.
+   ===================================================================== */
+body.host:not(.party-on) { --y: #cfd8e6; --mg: #c8506e; --slate: #1b2338; --steel: #6fa3b0; --mist: #d8e2f0; }
+@keyframes rv-pop { 0% { opacity: 0; transform: scale(.4); } 1% { opacity: 1; transform: scale(.4); } 55% { transform: scale(1.14); } 100% { opacity: 1; transform: none; } }
+
+/* titles / big text */
+.host:not(.party-on) .big { color: var(--mist); text-shadow: none; }
+.host:not(.party-on) .sub { color: #8fa3b8; }
+.host:not(.party-on) .panel::before { border-color: rgba(111, 163, 176, .55); }
+.host:not(.party-on) .hinttext { border-top-color: #3a4a63; }
+.host:not(.party-on) .hinttext b, .host:not(.party-on) .cluetext b, .host:not(.party-on) .cluebox b, .host:not(.party-on) .fact b { background: #3a4a63; color: var(--mist); }
+.host:not(.party-on) .optrow { background: rgba(111, 163, 176, .08); border-left-color: var(--steel); }
+.host:not(.party-on) .optrow b { background: #3a4a63; color: var(--mist); }
+.host:not(.party-on) .foodpic { outline-color: #3a4a63; }
+
+/* timer */
+.host:not(.party-on) #timer { color: var(--mist); text-shadow: none; }
+.host:not(.party-on) #timer.urgent { color: #e0708c; text-shadow: none; }
+.host:not(.party-on) #timerlabel { color: var(--steel); }
+.host:not(.party-on) .bar { outline-color: rgba(111, 163, 176, .5); --bc: var(--steel); }
+.host:not(.party-on) .bar[data-lvl="mid"] { --bc: #b9a37a; }
+.host:not(.party-on) .bar[data-lvl="low"] { --bc: #c8506e; }
+.host:not(.party-on) .bar i { box-shadow: none; }
+.host:not(.party-on) .bar::before { background: #cfd8e6; opacity: .5; }
+.host:not(.party-on) #det.on { background: rgba(200, 80, 110, .12); border-color: #c8506e; }
+.host:not(.party-on) #det i { color: #e3d9a6; }
+
+/* the banner above the answer: slate, not red-to-peach */
+.host:not(.party-on) .reveal > .rv-lead { background: linear-gradient(100deg, #131a2d, #222c45); border-left: 4px solid var(--steel); color: var(--mist); text-shadow: 1px 1px 0 rgba(25, 211, 230, .35); }
+
+/* the answer: just the word, no box. The space stays empty until the click, then it pops. */
+.host:not(.party-on) .reveal > .rv-ans { background: none; box-shadow: none; clip-path: none; padding: 6px 20px; min-height: 5.5rem; display: grid; place-items: center; }
+.host:not(.party-on) .reveal:not(.go) .rv-ans::before { content: none; }
+.host:not(.party-on) .rv-ans b { color: #fff; font-weight: 900; font-size: clamp(2rem, 4.4vw, 4.2rem); letter-spacing: .06em; text-shadow: 0 0 22px rgba(111, 163, 176, .55); }
+.host:not(.party-on) .rv-ans small { color: #8fa3b8; }
+.host:not(.party-on) .reveal.go .rv-ans b, .host:not(.party-on) .reveal.go .rv-ans small { animation: rv-pop .45s .05s ease-out both; }
+
+/* tags, winner symbol, the rest: pop in */
+.host:not(.party-on) .reveal.go .rv-row .guessrow span { animation: rv-pop .4s calc(1.2s + var(--k, 0) * .6s) ease-out both; }
+.host:not(.party-on) .reveal.go .rv-badge { animation: rv-pop .5s 3.2s ease-out both; }
+.host:not(.party-on) .reveal.go .rv-none { animation: rv-pop .4s 3.2s ease-out both; }
+.host:not(.party-on) .reveal.go > .fact { animation: rv-pop .4s 4.2s ease-out both; }
+body.rv-go.host:not(.party-on) .tpts b::before { animation: rv-pop .4s 1.2s ease-out both; }
+.host:not(.party-on) .rv-row .guessrow .ok { color: #9fdcc4; }
+.host:not(.party-on) .rv-row .guessrow .no { color: #d08aa0; }
+.host:not(.party-on) .rv-badge { background: linear-gradient(160deg, #34415e, #222c45); color: #e8eef8; box-shadow: inset 0 0 0 2px var(--steel); }
+.host:not(.party-on) .rv-none { color: #8fa3b8; }
+.host:not(.party-on) .rv-hint { color: #6f8798; }
+.host:not(.party-on) .reveal > .fact, .host:not(.party-on) .fact { background: rgba(111, 163, 176, .08); border-left-color: var(--steel); }
+.host:not(.party-on) .winner { background: #2c3a52; color: var(--mist); box-shadow: none; }
+
+/* bottom bar */
+.host:not(.party-on) #controls { border-top-color: #3a4a63; box-shadow: none; }
+.host:not(.party-on) #controls button, .host:not(.party-on) button.ghost { background: rgba(111, 163, 176, .12); color: #a9c4cc; }
+.host:not(.party-on) #controls button:hover:not(:disabled) { background: rgba(111, 163, 176, .25); }
+.host:not(.party-on) #controls button.main, .host:not(.party-on) #controls button.main:hover:not(:disabled) { background: #2f3d5a; color: var(--mist); box-shadow: inset 0 0 0 1px var(--steel); filter: none; }
+.host:not(.party-on) #controls button.main:hover:not(:disabled) { background: #3a4b6e; }
+.host:not(.party-on) aside h3 { color: var(--steel); }
+.host:not(.party-on) .tpts { color: #8fa3b8; }
+
+/* =====================================================================
+   v6: the blue light lives only inside the main panel, like a screen
+   ===================================================================== */
+body.host:not(.party-on) { background: radial-gradient(ellipse at 15% 0%, rgba(255, 42, 109, .2), transparent 45%), #060713 fixed; }
+body.host:not(.party-on)::after { content: none; animation: none; }   /* no more page-wide sweep */
+.host:not(.party-on) .panel { overflow: hidden; }
+.host:not(.party-on) .panel::before { box-shadow: inset 0 0 70px rgba(25, 211, 230, .09); }
+.host:not(.party-on) .panel::after { content: ""; position: absolute; left: 0; right: 0; top: -14%; bottom: auto; height: 14%; right: 0; font-size: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(180deg, transparent, rgba(25, 211, 230, .08) 65%, rgba(140, 250, 255, .26) 98%, transparent); animation: ar-sweep-panel 6s linear infinite; }
+@keyframes ar-sweep-panel { to { top: 104%; } }
+
+/* team 3's row on the screen: a muted dusty bronze instead of bright orange */
+.host:not(.party-on) .t3 { --g1: #7d6050; --g2: #2a1d20; }
+
+/* =====================================================================
+   v7: a quiet glitch behind everything (outside the screen)
+   ===================================================================== */
+#bgfx { display: none; }
+body.host:not(.party-on) #bgfx { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+/* soft vertical streaks, like data falling down the sides */
+body.host:not(.party-on) #bgfx::before { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 11vw, rgba(111, 163, 176, .035) 11vw calc(11vw + 2px), transparent calc(11vw + 2px) 23vw), linear-gradient(180deg, transparent, rgba(8, 14, 34, .6)); }
+/* pixel blocks flicker in and out in steps */
+#bgfx .px { position: absolute; background: rgba(var(--c), .55); opacity: 0; animation: bg-px var(--t) var(--dl) steps(1, end) infinite; }
+@keyframes bg-px { 0%, 58%, 100% { opacity: 0; } 59% { opacity: .55; } 61% { opacity: .1; } 63% { opacity: .5; transform: translateX(6px); } 66% { opacity: 0; transform: none; } 82% { opacity: .3; } 84% { opacity: 0; } }
+/* thin slices that jump sideways for a moment */
+#bgfx .sl { position: absolute; left: 0; right: 0; background: linear-gradient(90deg, transparent 5%, rgba(47, 184, 240, .22) 30%, rgba(255, 79, 163, .2) 60%, transparent 95%); opacity: 0; animation: bg-sl var(--t) var(--dl) steps(1, end) infinite; }
+@keyframes bg-sl { 0%, 90%, 100% { opacity: 0; transform: none; } 91% { opacity: 1; transform: translateX(-4vw); } 93% { opacity: .5; transform: translateX(5vw); } 95% { opacity: .9; transform: translateX(-1vw); } 97% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #bgfx .px, #bgfx .sl { animation: none; } }
+#bgfx u { position: absolute; background: rgba(var(--c), .4); opacity: 0; animation: bg-tear var(--t) var(--dl) steps(1, end) infinite; }
+@keyframes bg-tear { 0%, 70%, 100% { opacity: 0; transform: none; } 71% { opacity: .6; transform: translateX(-22px); } 73% { opacity: .2; transform: translateX(14px); } 75% { opacity: .5; transform: translateX(-6px); } 78% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #bgfx u { animation: none; } }
+
+/* round tag: the dark blue runs further across, so the right end is a soft rose instead of orange */
+.host:not(.party-on) #roundLabel .rnd { background: linear-gradient(100deg, #141a36 0%, #2a2d52 55%, #6e2c58 85%, #a8456a 100%); }

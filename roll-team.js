@@ -152,7 +152,7 @@
     t.classList.toggle('urgent', urgent);
     RTT.setBar(left / (urgent ? RTT.GRACE_MS : RTT.STAGE_MS), urgent);
     const lbl = document.getElementById('timerlabel');
-    if (lbl) lbl.textContent = urgent ? '⏰ Someone got it! Hurry up!' : '';
+    if (lbl) lbl.textContent = urgent ? 'Someone got it! Hurry up!' : '';
     if (left <= 0 && cur().phase === 'open') {
       const f = document.querySelector('form');
       if (f) f.querySelector('button').disabled = true;
