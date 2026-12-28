@@ -38,7 +38,7 @@
 @media (prefers-reduced-motion: reduce) { .bd-who.on, .bd-who.on span { animation: none; opacity: 1; } }
 /* shots video: freeze on the last frame, the punished team's name on the right */
 .bd-shot { background: #000; } .bd-shot .bd-vid { object-fit: contain; }
-.bd-who.bd-right { left: auto; right: calc(160 * var(--ux)); text-align: center; }
+.bd-who.bd-right { left: auto; right: calc(160 * var(--ux) + 189 * var(--u)); top: calc(50% - 38 * var(--u)); text-align: center; }   /* nudged 1 cm up and 5 cm left */
 .bd-wait { position: absolute; left: 0; right: 0; bottom: calc(40 * var(--uy)); text-align: center; font-family: 'Share Tech Mono', monospace; font-size: calc(26 * var(--u)); letter-spacing: .3em; color: #8ff3ff; text-shadow: 0 0 calc(10 * var(--u)) rgba(92, 243, 255, .7), 0 0 calc(6 * var(--u)) #000; }
 .bd-wait.done { color: #ffe4f5; }
 body.board-on { overflow: hidden; }
