@@ -36,9 +36,42 @@
   95% { transform: translateX(calc(6 * var(--u))); clip-path: none; }
 }
 @media (prefers-reduced-motion: reduce) { .bd-who.on, .bd-who.on span { animation: none; opacity: 1; } }
-/* shots video: freeze on the last frame, the punished team's name on the right */
-.bd-shot { background: #000; } .bd-shot .bd-vid { object-fit: contain; }
-.bd-who.bd-right { left: auto; right: calc(160 * var(--ux) + 189 * var(--u)); top: calc(50% - 38 * var(--u)); text-align: center; }   /* nudged 1 cm up and 5 cm left */
+/* shots video: a 16:9 stage so the box lands on the same spot of the picture on every screen; freeze on the last frame, then a red lagging DETONATION box */
+.bd-shot { background: #000; }
+.bd-stage { --u: calc(min(100vw, 177.78vh) / 1920); position: absolute; left: 50%; top: 50%; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; translate: -50% -50%; overflow: hidden; }
+.bd-stage .bd-vid { object-fit: fill; }
+.bd-det { position: absolute; left: 48.65%; top: 23.4%; width: 31.9%; height: 34%; display: none; flex-direction: column; align-items: center; justify-content: center; gap: calc(22 * var(--u)); text-align: center; overflow: hidden;
+  font-family: 'Orbitron', sans-serif; font-weight: 900; text-transform: uppercase; color: #fff;
+  background: radial-gradient(ellipse at 50% 40%, #e0203c 0%, #b00f28 55%, #7a0618 100%); border: calc(3 * var(--u)) solid #ff5a6e;
+  box-shadow: 0 0 calc(40 * var(--u)) rgba(255, 40, 70, .75), inset 0 0 calc(50 * var(--u)) rgba(60, 0, 10, .65); }
+.bd-det.on { display: flex; animation: det-in .9s both, det-lag 2.6s .9s steps(1, end) infinite; }
+.bd-det i { font-style: normal; font-size: calc(31 * var(--u)); letter-spacing: .08em; color: #ffe9a8; text-shadow: calc(3 * var(--u)) 0 #19d3e6, calc(-3 * var(--u)) 0 #ff3d9a; animation: det-text 1.7s steps(1, end) infinite; }
+.bd-det b { white-space: nowrap; font-size: calc(var(--f, 104) * var(--u)); line-height: 1; letter-spacing: .05em; text-shadow: calc(5 * var(--u)) 0 rgba(25, 211, 230, .85), calc(-5 * var(--u)) 0 rgba(255, 61, 154, .85), 0 0 calc(24 * var(--u)) rgba(255, 255, 255, .45); animation: det-text 2.3s .6s steps(1, end) infinite; }
+.bd-det::after { content: ""; position: absolute; inset: -20% 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 2px, transparent 2px 6px); animation: det-roll 1.3s linear infinite; }
+@keyframes det-in { from { opacity: 0; filter: brightness(3) blur(8px); transform: scaleY(.04); } 30% { opacity: 1; transform: scaleY(1.06) translateX(2%); } 50% { opacity: .3; transform: translateX(-2%); } 70% { opacity: 1; filter: brightness(1.6); transform: none; } to { opacity: 1; filter: none; transform: none; } }
+/* the lag: it holds still, then stutters sideways, tears in slices, jumps */
+@keyframes det-lag {
+  0%, 62%, 100% { transform: none; clip-path: none; filter: none; }
+  63% { transform: translateX(-2.2%) skewX(-5deg); filter: hue-rotate(-15deg) brightness(1.3); }
+  64% { transform: translateX(2.6%); clip-path: inset(0 0 58% 0); }
+  65% { transform: translateX(-1%); clip-path: inset(46% 0 22% 0); }
+  66% { transform: none; clip-path: none; filter: brightness(.6); }
+  67% { transform: translateY(2%); filter: none; }
+  68% { transform: none; }
+  81% { transform: translateX(1.6%); filter: saturate(2) brightness(1.4); }
+  82% { transform: translateX(-3%) skewX(4deg); clip-path: inset(30% 0 40% 0); }
+  83% { transform: none; clip-path: none; filter: none; }
+}
+@keyframes det-text { 0%, 48%, 100% { transform: none; } 50% { transform: translateX(calc(-9 * var(--u))); } 52% { transform: translateX(calc(7 * var(--u))); opacity: .6; } 54% { transform: none; opacity: 1; } }
+@keyframes det-roll { from { transform: translateY(-8%); } to { transform: translateY(8%); } }
+@media (prefers-reduced-motion: reduce) { .bd-det.on, .bd-det::after, .bd-det i, .bd-det b { animation: none; } }
+/* the line on the winner page that says who is still picking a punishment */
 .bd-wait { position: absolute; left: 0; right: 0; bottom: calc(40 * var(--uy)); text-align: center; font-family: 'Share Tech Mono', monospace; font-size: calc(26 * var(--u)); letter-spacing: .3em; color: #8ff3ff; text-shadow: 0 0 calc(10 * var(--u)) rgba(92, 243, 255, .7), 0 0 calc(6 * var(--u)) #000; }
 .bd-wait.done { color: #ffe4f5; }
+.bd-win .bd-wait { opacity: 0; }                                   /* only shown once the team name has appeared */
+.bd-win .bd-who.on ~ .bd-wait { opacity: 1; transition: opacity .8s .5s; }
+/* 2nd game: the name sits at the middle of the picture (position taken from the design), on one line; the detonation box is centred */
+.bd-who.bd-mid { left: 50%; top: 51%; translate: -50% -50%; max-width: none; white-space: nowrap; text-align: center; font-size: calc(var(--f, 105) * var(--u)); }
+.bd-det.mid { left: 34.05%; top: 33%; }
+.bd-v2 .bd-stage .bd-vid { object-fit: fill; }
 body.board-on { overflow: hidden; }

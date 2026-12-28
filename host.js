@@ -128,6 +128,7 @@
     if (game() === 'laura') { LauraHost.tick(); return; }
     if (game() === 'food') { FoodHost.tick(); return; }
     if (game() === 'tester') { TesterHost.tick(); return; }
+    if (game() === 'tester2') { Tester2Host.tick(); return; }
     const { round, stage, phase } = cur();
     if (db && inGame() && phase === 'open') {
       const a = answersFor(round, stage);
@@ -218,25 +219,28 @@
     if (i < 0) { i = order.length; db.set('board/order', order.concat(g).join(',')); }
     const before = { 1: 0, 2: 0, 3: 0 };
     order.slice(0, i).forEach(o => { const p = gamePoints(o); [1, 2, 3].forEach(n => { before[n] += p[n]; }); });
-    Board.show(g, before, gamePoints(g));
+    // 1st game: the first set of winner/punishment pages, 2nd game: the second set, then they alternate forever
+    const style = (i % 2) + 1;
+    Board.show(g, before, gamePoints(g), style);
     Board.setPicks(Punish.picks(G, g));
   }
 
   // ----- drawing the screen -----
   function render() {
     // no game open: intro.js shows the welcome page / category picker instead
-    const menu = !['rolltapes', 'laura', 'food', 'tester'].includes(game());
+    const menu = !['rolltapes', 'laura', 'food', 'tester', 'tester2'].includes(game());
     // a team counts as linked only while its phone has the page open
     const live = {};
     [1, 2, 3].forEach(n => { if ((G.teams || {})['t' + n] && (G.presence || {})['t' + n]) live['t' + n] = G.teams['t' + n]; });
     Party.update(menu, live, allTotals());
     const g = game();
-    const ph = g === 'rolltapes' ? S().phase : ['laura', 'food', 'tester'].includes(g) ? ((G[g] || {}).state || {}).phase : null;
+    const ph = g === 'rolltapes' ? S().phase : ['laura', 'food', 'tester', 'tester2'].includes(g) ? ((G[g] || {}).state || {}).phase : null;
     if (ph === 'final') boardFor(g); else Board.hide();
     if (menu) return;
     if (game() === 'laura') { LauraHost.render(); return; }
     if (game() === 'food') { FoodHost.render(); return; }
     if (game() === 'tester') { TesterHost.render(); return; }
+    if (game() === 'tester2') { Tester2Host.render(); return; }
     const { round, stage, phase } = cur();
     const c = CLUES[round - 1];
     const tot = totals();

@@ -122,10 +122,12 @@
       ${GamePage.markup([
         { id: 'rolltapes', title: 'Roll the Tapes', art: painting(matches) },
         { id: 'laura', title: 'All about that Laura', art: painting(coupe) },
-        { id: 'food', title: 'Taste the Country', art: painting(martini) }])}
+        { id: 'food', title: 'Taste the Country', art: painting(martini) },
+        { id: 'tester', title: 'Tester', art: painting(coupe) },
+        { id: 'tester2', title: 'Tester 2', art: painting(matches) }])}
     </section>
     <div class="weave"></div>
-    <nav class="pnav" aria-label="Go to a page"><button type="button" class="quiet pn-prev">← Back</button>${PAGES.map(([st, name]) => `<button type="button" class="quiet pn" data-st="${st}">${name}</button>`).join('')}<button type="button" class="quiet pn-next">Next →</button><button type="button" class="quiet pn-reset" onclick="resetGame()">Reset game</button><button type="button" class="quiet pn-reset" onclick="openGame('tester')">Tester</button></nav>
+    <nav class="pnav" aria-label="Go to a page"><button type="button" class="quiet pn-prev">← Back</button>${PAGES.map(([st, name]) => `<button type="button" class="quiet pn" data-st="${st}">${name}</button>`).join('')}<button type="button" class="quiet pn-next">Next →</button><button type="button" class="quiet pn-reset" onclick="resetGame()">Reset game</button></nav>
     <div class="snd"><button class="mute" type="button" aria-label="Mute the music"></button><input class="vol" type="range" min="0" max="1" step=".05" aria-label="Volume"></div>`;
 
   const $ = sel => root.querySelector(sel);

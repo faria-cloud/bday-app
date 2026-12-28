@@ -51,6 +51,7 @@
 
   // The moving parts, shared by the team page and the game page. cfg: CARDS [x,y,w,h], TINT, GLOW, SPARKS.
   function TpEngine(cfg) {
+  const N = cfg.CARDS.length;                         // how many frames (3 on the team page)
   // ---------------------------------------------------------------- what moves
   let root, back, front, gb, gf, imgs = [], titles = [], names = [];
   let sprites = [], puffs = [], motes = [], rain = [], blocks = [], slices = [];
@@ -91,7 +92,7 @@
     for (let i = 0; i < 5; i++) {
       const w = 760 + i * 90, x = ((t * (9 + i * 4) + i * 520) % (1920 + w)) - w * .75, y = 960 + (i % 2) * 40;
       gb.globalAlpha = .1 + .03 * Math.sin(t * .4 + i);
-      gb.drawImage(sprites[i % 2 ? 3 : 4], x, y - 120, w, 260);
+      gb.drawImage(sprites[i % 2 ? N : N + 1], x, y - 120, w, 260);
     }
     // data rain falling beside the screen edges
     for (const r of rain) {
@@ -163,24 +164,24 @@
     // smoke rises from the foot of each frame and from the gaps between them
     nextPuff -= dt;
     if (nextPuff <= 0) {
-      const C = cfg.CARDS, i = Math.floor(rnd(0, 5)), gap = i >= 3, g = i - 3;
+      const C = cfg.CARDS, i = Math.floor(rnd(0, 2 * N - 1)), gap = i >= N, g = i - N;
       const x = gap ? (C[g][0] + C[g][2] + C[g + 1][0]) / 2 + rnd(-30, 30) : C[i][0] + C[i][2] / 2 + rnd(-.46, .46) * C[i][2];
       const base = C[0][1] + C[0][3] + 12;
-      puffs.push({ x0: x, x, y: gap ? base + 20 : base, age: 0, life: rnd(7, 11), ph: rnd(0, 6), sw: rnd(14, 34), r0: rnd(50, 80), grow: rnd(90, 150), a: rnd(.14, .24), s: gap ? (g === 0 ? 3 : 4) : i, v: rnd(22, 36) });
+      puffs.push({ x0: x, x, y: gap ? base + 20 : base, age: 0, life: rnd(7, 11), ph: rnd(0, 6), sw: rnd(14, 34), r0: rnd(50, 80), grow: rnd(90, 150), a: rnd(.14, .24), s: gap ? N + (g % 2) : i, v: rnd(22, 36) });
       nextPuff = rnd(.28, .5);
     }
     for (const p of puffs) { p.age += dt; p.y -= (p.v + p.age * 2) * dt; p.x = p.x0 + Math.sin(p.age * .8 + p.ph) * p.sw * (p.age / p.life + .3); }
     puffs = puffs.filter(p => p.age < p.life);
     nextSlice -= dt;
     if (nextSlice <= 0) {
-      const card = Math.floor(rnd(0, 3));
+      const card = Math.floor(rnd(0, N));
       for (let i = 0, n = 1 + Math.floor(rnd(0, 3)); i < n; i++) slices.push({ card, y: rnd(20, 600), h: rnd(6, 34), dx: rnd(14, 46), age: 0, life: rnd(.18, .4) });
       nextSlice = rnd(1.6, 4.2);
     }
     for (const s of slices) s.age += dt;
     slices = slices.filter(s => s.age < s.life);
     nextDecode -= dt;
-    if (nextDecode <= 0) { const k = Math.floor(rnd(0, 3)); decode(titles[k], 0, 500); decode(names[k], 0, 700); nextDecode = rnd(7, 13); }
+    if (nextDecode <= 0) { const k = Math.floor(rnd(0, N)); decode(titles[k], 0, 500); decode(names[k], 0, 700); nextDecode = rnd(7, 13); }
   }
 
   function loop(ms) {

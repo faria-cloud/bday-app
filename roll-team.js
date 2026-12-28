@@ -19,7 +19,7 @@
     db = d;
     if (db.mode === 'test') document.getElementById('badge').textContent = 'TEST MODE';
     db.listen(g => { G = g || {}; checkClaim(); render(); });
-    setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); if (game() === 'food') FoodTeam.tick(); if (game() === 'tester') TesterTeam.tick(); }, 250);
+    setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); if (game() === 'food') FoodTeam.tick(); if (game() === 'tester') TesterTeam.tick(); if (game() === 'tester2') Tester2Team.tick(); }, 250);
   });
 
   // Every "Reset game" on the TV starts a new epoch. A phone remembers the epoch it joined in; if the TV has reset since,
@@ -114,7 +114,7 @@
   function render(force) {
     document.body.classList.add('pickpage');
     if (myTeam && game() && Punish.active(G, game())) {
-      if (window.LauraTeam) LauraTeam.reset(); if (window.FoodTeam) FoodTeam.reset(); if (window.TesterTeam) TesterTeam.reset();
+      if (window.LauraTeam) LauraTeam.reset(); if (window.FoodTeam) FoodTeam.reset(); if (window.TesterTeam) TesterTeam.reset(); if (window.Tester2Team) Tester2Team.reset();
       lastSig = null;
       const sig = JSON.stringify(['pun', myTeam, game(), Punish.winners(G, game()), Punish.picks(G, game())['t' + myTeam] || 0]);
       if (sig !== punSig) { punSig = sig; view.innerHTML = punishPage(); }
@@ -138,6 +138,12 @@
       TesterTeam.render({ db, G, myTeam, view });
       return;
     }
+    if (myTeam && game() === 'tester2') {
+      lastSig = null;
+      Tester2Team.render({ db, G, myTeam, view });
+      return;
+    }
+    if (window.Tester2Team) Tester2Team.reset();
     if (window.TesterTeam) TesterTeam.reset();
     const { round, stage, phase } = cur();
     const answered = myTeam ? !!myAnswer() : false;

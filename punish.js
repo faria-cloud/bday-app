@@ -12,7 +12,7 @@
   // the team(s) with the most points in this game (nobody if nobody scored)
   const winners = (G, g) => { const t = pointsOf(G, g), best = Math.max(t[1], t[2], t[3]); return best > 0 ? [1, 2, 3].filter(n => t[n] === best) : []; };
   // is this game finished (scoreboard showing) with at least one winner?
-  const active = (G, g) => ['rolltapes', 'laura', 'food', 'tester'].includes(g) && stateOf(G, g).phase === 'final' && winners(G, g).length > 0;
+  const active = (G, g) => ['rolltapes', 'laura', 'food', 'tester', 'tester2'].includes(g) && stateOf(G, g).phase === 'final' && winners(G, g).length > 0;
   const picks = (G, g) => (G.punish || {})[g] || {};
   window.Punish = { gameOf, pointsOf, winners, active, picks };
 })();

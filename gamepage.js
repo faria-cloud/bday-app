@@ -3,10 +3,10 @@
 (function () {
   'use strict';
   const DIR = 'teampage/';
-  const CARDS = [[200, 176, 400, 560], [760, 176, 400, 560], [1320, 176, 400, 560]];   // left, top, width, height
-  const TINT = [[255, 150, 70], [255, 70, 100], [140, 235, 200]];
-  const GLOW = ['255,140,60', '255,60,110', '110,230,190'];
-  const SPARKS = [[330, 300], [960, 280], [1500, 300], [470, 600], [1050, 560], [1400, 620]];
+  const CARDS = [[90, 190, 300, 420], [450, 190, 300, 420], [810, 190, 300, 420], [1170, 190, 300, 420], [1530, 190, 300, 420]];   // left, top, width, height
+  const TINT = [[255, 150, 70], [255, 70, 100], [140, 235, 200], [120, 170, 255], [200, 120, 255]];
+  const GLOW = ['255,140,60', '255,60,110', '110,230,190', '110,160,255', '190,110,255'];
+  const SPARKS = [[240, 300], [600, 330], [960, 300], [1320, 330], [1680, 300], [560, 540]];
   const pct = (n, of) => `${(n / of * 100).toFixed(3)}%`;
   const box = ([x, y, w, h]) => `left:${pct(x, 1920)};top:${pct(y, 1080)};width:${pct(w, 1920)};height:${pct(h, 1080)}`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,7 +24,7 @@
           <i class="tp-glint"></i><i class="tp-ring"></i>
           <button class="gp-hit" type="button" onclick="openGame('${g.id}')" aria-label="Play ${esc(g.title)}"></button>
         </div>
-        <div class="tp-name" style="${box([cx - 260, 754, 520, 100])}" data-text="${esc(g.title)}">${esc(g.title)}</div>
+        <div class="tp-name" style="${box([cx - 170, 634, 340, 100])}" data-text="${esc(g.title)}">${esc(g.title)}</div>
       </div>`;
     };
     const score = i => {
