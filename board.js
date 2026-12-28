@@ -8,7 +8,7 @@
   const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shown = null, timers = [], raf = 0;
   new Image().src = 'scoreboard.gif';
-  setTimeout(() => { new Image().src = 'winner.gif'; }, 3000);   // the winner picture is big: fetch it a little later                // start loading the picture early so it is ready when a game ends
+  setTimeout(() => { const v = document.createElement('video'); v.preload = 'auto'; v.src = 'winner.mp4'; }, 3000);   // warm the cache                // start loading the picture early so it is ready when a game ends
 
   function markup(game, before, add) {
     return `<div class="bd">
@@ -27,7 +27,7 @@
     const nums = ws.length === 1 ? '' + ws[0] : ws.slice(0, -1).join(', ') + ' &amp; ' + ws[ws.length - 1];
     const label = 'Team<br>' + nums;                 // the number sits on its own line under the word "Team"
     return `<div class="bd bd-win">
-      <img class="bd-vid" src="winner.gif" alt="">
+      <video class="bd-vid" src="winner.mp4" autoplay muted loop playsinline></video>
       <div class="bd-who" role="status"><span>${label}</span></div>
       <div class="bd-cap">${(NAMES[game] || (() => ''))()} // COMPLETE</div>
       <div class="bd-wait"></div>
@@ -49,10 +49,12 @@
     root.innerHTML = winnerMarkup(game, ws);
     root.classList.add('on'); document.body.classList.add('board-on');
     setPicks(picks);
-    // the name only appears for the last 8 seconds of the picture (12.57 s long), counted from when it starts playing
-    const img = root.querySelector('.bd-vid'), who = root.querySelector('.bd-who');
+    // the name only appears for the last 8 seconds of the video (12.57 s long), counted from when it starts playing
+    const vid = root.querySelector('.bd-vid'), who = root.querySelector('.bd-who');
     const arm = () => timers.push(setTimeout(() => who.classList.add('on'), reduced() ? 0 : GIF_MS - 8000));
-    if (img.complete && img.naturalWidth) arm(); else img.addEventListener('load', arm, { once: true });
+    vid.addEventListener('playing', arm, { once: true });
+    vid.addEventListener('error', () => who.classList.add('on'), { once: true });
+    const p = vid.play(); if (p && p.catch) p.catch(() => {});
     fetchVideo();
   }
 
