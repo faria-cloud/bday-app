@@ -55,15 +55,25 @@
       ${o.extra || ''}<div class="rv-hint">CLICK ANYWHERE TO REVEAL</div></div>`;
   }
   // the team cards on the right: who has answered, and the points each team won THIS round
-  function side(a, phase, pts) {
+  // `path` = where this round's points live in the database; when given, the cards get - / + buttons after the results
+  function side(a, phase, pts, path) {
+    if (phase !== 'revealed') document.body.classList.remove('pts-adj');
     return [1, 2, 3].map(n => {
       const here = (G.teams || {})['t' + n];
       const st = !here ? ['NO PHONE', 'off'] : phase === 'open' ? (a['t' + n] ? ['ANSWERED', 'yes'] : ['THINKING', 'wait']) : ['READY', 'rdy'];
       const p = phase === 'revealed' ? (pts || {})['t' + n] || 0 : '-';
       return `<div class="tc t${n} ${st[1]}"><div class="tname">TEAM ${n}<span>${st[0]}</span></div>
-        <div class="tpts">POINTS WON THIS ROUND <b data-p="${p}"></b></div></div>`;
+        <div class="tpts">POINTS WON THIS ROUND <b data-p="${p}"></b></div>
+        ${phase === 'revealed' && path ? `<div class="adj"><button onclick="adjPts('${path}',${n},-1)" aria-label="Take 1 point from team ${n}">&minus;</button><button onclick="adjPts('${path}',${n},1)" aria-label="Give team ${n} 1 point">+</button></div>` : ''}</div>`;
     }).join('');
   }
+  // the host fixes a mistake by hand: +1 / -1 on this round's points for one team (totals and the scoreboard follow)
+  window.adjPts = (path, n, d) => {
+    let v = G; path.split('/').forEach(k => { v = (v || {})[k]; });
+    const now = Number((v || {})['t' + n]) || 0;
+    document.body.classList.add('pts-adj');             // stops the reveal animations replaying on every click
+    db.set(path + '/t' + n, now + d);
+  };
   // the countdown: big number, health bar that drains, and the broken-TV warning for the last `warnMs`
   function hud(left, total, warnMs) {
     left = Math.max(0, left);
@@ -88,6 +98,14 @@
     return t;
   }
 
+  // each team's points across every game played so far
+  function allTotals() {
+    const t = { 1: 0, 2: 0, 3: 0 };
+    const add = pts => Object.values(pts || {}).forEach(p => [1, 2, 3].forEach(n => { t[n] += Number((p || {})['t' + n]) || 0; }));
+    add(G.points); add((G.laura || {}).points); add((G.food || {}).points);
+    return t;
+  }
+
   // Who answered what this stage, and whether it was right.
   function evalRound() {
     const { round, stage } = cur();
@@ -109,6 +127,7 @@
   function tick() {
     if (game() === 'laura') { LauraHost.tick(); return; }
     if (game() === 'food') { FoodHost.tick(); return; }
+    if (game() === 'tester') { TesterHost.tick(); return; }
     const { round, stage, phase } = cur();
     if (db && inGame() && phase === 'open') {
       const a = answersFor(round, stage);
@@ -185,17 +204,39 @@
     if (confirm('Reset the whole game? All scores and teams will be cleared.')) { evaluated.clear(); Party.restart(); db.set('', { epoch: db.now() }); }   // the new epoch tells every phone to forget its team
   };
 
+  // ----- the scoreboard after a finished game -----
+  function gamePoints(g) {
+    const src = g === 'rolltapes' ? G.points : (G[g] || {}).points;
+    const t = { 1: 0, 2: 0, 3: 0 };
+    Object.values(src || {}).forEach(p => [1, 2, 3].forEach(n => { t[n] += ((p || {})['t' + n]) || 0; }));
+    return t;
+  }
+  function boardFor(g) {
+    // games are added up in the order they were finished: before = the games finished earlier, add = this game
+    const order = ((G.board || {}).order || '').split(',').filter(Boolean);
+    let i = order.indexOf(g);
+    if (i < 0) { i = order.length; db.set('board/order', order.concat(g).join(',')); }
+    const before = { 1: 0, 2: 0, 3: 0 };
+    order.slice(0, i).forEach(o => { const p = gamePoints(o); [1, 2, 3].forEach(n => { before[n] += p[n]; }); });
+    Board.show(g, before, gamePoints(g));
+    Board.setPicks(Punish.picks(G, g));
+  }
+
   // ----- drawing the screen -----
   function render() {
     // no game open: intro.js shows the welcome page / category picker instead
-    const menu = !['rolltapes', 'laura', 'food'].includes(game());
+    const menu = !['rolltapes', 'laura', 'food', 'tester'].includes(game());
     // a team counts as linked only while its phone has the page open
     const live = {};
     [1, 2, 3].forEach(n => { if ((G.teams || {})['t' + n] && (G.presence || {})['t' + n]) live['t' + n] = G.teams['t' + n]; });
-    Party.update(menu, live);
+    Party.update(menu, live, allTotals());
+    const g = game();
+    const ph = g === 'rolltapes' ? S().phase : ['laura', 'food', 'tester'].includes(g) ? ((G[g] || {}).state || {}).phase : null;
+    if (ph === 'final') boardFor(g); else Board.hide();
     if (menu) return;
     if (game() === 'laura') { LauraHost.render(); return; }
     if (game() === 'food') { FoodHost.render(); return; }
+    if (game() === 'tester') { TesterHost.render(); return; }
     const { round, stage, phase } = cur();
     const c = CLUES[round - 1];
     const tot = totals();
@@ -232,7 +273,7 @@
     }
 
     const a = answersFor(round, stage);
-    $('side').innerHTML = side(a, phase, (G.points || {})['r' + round]);
+    $('side').innerHTML = side(a, phase, (G.points || {})['r' + round], 'points/r' + round);
 
     let btns = '';
     if (phase === 'idle') {
@@ -248,7 +289,7 @@
     } else if (phase === 'revealed') {
       btns = round < TOTAL
         ? `<button class="main" onclick="startRound(${round + 1})">Start round ${round + 1}</button>`
-        : `<button class="main" onclick="showFinal()">Show final scores</button>`;
+        : `<button class="main" onclick="showFinal()">Show scoreboard</button>`;
     }
     const restart = (phase === 'open' || phase === 'closed' || phase === 'revealed')
       ? `<button class="ghost" onclick="restartRound()">Restart round ${round}</button>` : '';

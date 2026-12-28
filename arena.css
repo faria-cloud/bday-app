@@ -360,3 +360,11 @@ body.host:not(.party-on) #bgfx::before { content: ""; position: absolute; inset:
 
 /* round tag: the dark blue runs further across, so the right end is a soft rose instead of orange */
 .host:not(.party-on) #roundLabel .rnd { background: linear-gradient(100deg, #141a36 0%, #2a2d52 55%, #6e2c58 85%, #a8456a 100%); }
+
+/* ---- manual point correction: - / + under each team's points, shown once the results are up ---- */
+.host:not(.party-on) .tc .adj { display: flex; gap: 12px; margin-top: 10px; }
+.host:not(.party-on) .tc .adj button { width: 64px; height: 44px; border: 0; cursor: pointer; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1.6rem; line-height: 1; color: #a9c4cc; background: rgba(111, 163, 176, .14); box-shadow: inset 0 0 0 1px rgba(111, 163, 176, .45); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+.host:not(.party-on) .tc .adj button:hover { background: rgba(111, 163, 176, .3); color: #fff; }
+.host:not(.party-on) .tc .adj button:active { transform: translateY(2px); }
+/* after a correction, don't replay the reveal pops */
+body.pts-adj.host:not(.party-on) .tpts b::before, body.pts-adj.host:not(.party-on) .reveal.go * { animation: none !important; }

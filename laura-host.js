@@ -181,7 +181,7 @@
     }
 
     const a = ans(q);
-    $('side').innerHTML = h.side(a, phase, (LG().points || {})['q' + q]);
+    $('side').innerHTML = h.side(a, phase, (LG().points || {})['q' + q], 'laura/points/q' + q);
 
     let btns = '';
     if (phase === 'idle') btns = `<button class="main" onclick="laStart(${q})">Start question ${q}</button>`;
@@ -189,7 +189,7 @@
     else if (phase === 'closed') btns = `<button class="main" onclick="laShow()">Show results</button>`;
     else if (phase === 'revealed') btns = q < TOTAL
       ? `<button class="main" onclick="laStart(${q + 1})">Start question ${q + 1}</button>`
-      : `<button class="main" onclick="laFinal()">Show final scores</button>`;
+      : `<button class="main" onclick="laFinal()">Show scoreboard</button>`;
     const restart = ['open', 'closed', 'revealed'].includes(phase)
       ? `<button class="ghost" onclick="laRestart()">Restart question ${q}</button>` : '';
     $('controls').innerHTML = `${btns}${restart}<button class="ghost" onclick="backToMenu()">Back to menu</button><div class="spacer"></div><button class="ghost" onclick="resetGame()">Reset game</button>`;

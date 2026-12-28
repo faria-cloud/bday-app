@@ -119,16 +119,13 @@
     </section>
 
     <section class="screen menu">
-      <h2 aria-label="Choose your game">${ransom('Choose your game', 3)}</h2>
-      <div class="cards">
-        ${card('rolltapes', matches, 'Roll the Tapes', 'Guess the movie')}
-        ${card('laura', coupe, 'All about that Laura', '5 questions about me')}
-        ${card('food', martini, 'Taste the Country', 'Guess where the dish is from')}
-      </div>
-      <div class="teams"></div>
+      ${GamePage.markup([
+        { id: 'rolltapes', title: 'Roll the Tapes', art: painting(matches) },
+        { id: 'laura', title: 'All about that Laura', art: painting(coupe) },
+        { id: 'food', title: 'Taste the Country', art: painting(martini) }])}
     </section>
     <div class="weave"></div>
-    <nav class="pnav" aria-label="Go to a page"><button type="button" class="quiet pn-prev">← Back</button>${PAGES.map(([st, name]) => `<button type="button" class="quiet pn" data-st="${st}">${name}</button>`).join('')}<button type="button" class="quiet pn-next">Next →</button><button type="button" class="quiet pn-reset" onclick="resetGame()">Reset game</button></nav>
+    <nav class="pnav" aria-label="Go to a page"><button type="button" class="quiet pn-prev">← Back</button>${PAGES.map(([st, name]) => `<button type="button" class="quiet pn" data-st="${st}">${name}</button>`).join('')}<button type="button" class="quiet pn-next">Next →</button><button type="button" class="quiet pn-reset" onclick="resetGame()">Reset game</button><button type="button" class="quiet pn-reset" onclick="openGame('tester')">Tester</button></nav>
     <div class="snd"><button class="mute" type="button" aria-label="Mute the music"></button><input class="vol" type="range" min="0" max="1" step=".05" aria-label="Volume"></div>`;
 
   const $ = sel => root.querySelector(sel);
@@ -149,6 +146,7 @@
     clearTimeout(barTimer);
     if (showing && stage === 1) Bar.start(); else barTimer = setTimeout(() => Bar.stop(), 2000);
     if (showing && stage === 3) CharPage.start(); else setTimeout(() => !(showing && stage === 3) && CharPage.stop(), 1200);
+    if (showing && stage === 2) GamePage.start(); else setTimeout(() => !(showing && stage === 2) && GamePage.stop(), 1200);
     if (showing && stage === 4) TeamPage.start(); else setTimeout(() => !(showing && stage === 4) && TeamPage.stop(), 1200);
     PartyAudio.setDuck(!showing);
   }
@@ -177,7 +175,8 @@
   cback.addEventListener('click', prevChar);
 
   if (stage === 3) showChar(0, 1);       // after a page refresh
-  TeamPage.init($('.tp'));
+  TeamPage.init($('.teamsel .tp'));
+  GamePage.init($('.menu .tp'));
   $('.tnext').addEventListener('click', () => { PartyAudio.click(); setStage(2); });
   // one key handler for both pages, so a single key press can never move two pages on
   document.addEventListener('keydown', e => {
@@ -271,19 +270,16 @@
   const airs = [root.querySelector(':scope > .air'), $('.intro .air')];
   let last = 0;
   requestAnimationFrame(function frame(ms) {
-    if (showing && ms - last > 40 && stage !== 1 && stage !== 3 && stage !== 4) { last = ms; drawAir(airs[stage === 2 ? 0 : 1], ms / 1000); }
+    if (showing && ms - last > 40 && stage !== 1 && stage !== 2 && stage !== 3 && stage !== 4) { last = ms; drawAir(airs[1], ms / 1000); }
     requestAnimationFrame(frame);
   });
 
   window.Party = {
     // called by host.js on every change: show the party screens only while no game is open
-    update(visible, teams) {
+    update(visible, teams, scores) {
       showing = visible;
       TeamPage.setTeams(teams);
-      $('.teams').innerHTML = [1, 2, 3].map(n => {
-        const here = (teams || {})['t' + n];
-        return `<span class="team${here ? ' here' : ''}"><i></i>Team ${n} <small>${here ? 'has arrived' : 'awaited…'}</small></span>`;
-      }).join('');
+      GamePage.setScores(scores);
       paint();
     },
     restart() { resetIntro(); setStage(0); }

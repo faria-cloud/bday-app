@@ -175,7 +175,7 @@
     }
 
     const a = ans(n);
-    $('side').innerHTML = h.side(a, phase, (FD().points || {})['q' + n]);
+    $('side').innerHTML = h.side(a, phase, (FD().points || {})['q' + n], 'food/points/q' + n);
 
     let btns = '';
     if (phase === 'idle') btns = `<button class="main" ${checking ? 'disabled' : ''} onclick="fdStart(${n})">Start question ${n}</button>`;
@@ -183,7 +183,7 @@
     else if (phase === 'closed') btns = `<button class="main" onclick="fdShow()">Show results</button>`;
     else if (phase === 'revealed') btns = n < total
       ? `<button class="main" onclick="fdStart(${n + 1})">Start question ${n + 1}</button>`
-      : `<button class="main" onclick="fdFinal()">Show final scores</button>`;
+      : `<button class="main" onclick="fdFinal()">Show scoreboard</button>`;
     const restart = ['open', 'closed', 'revealed'].includes(phase)
       ? `<button class="ghost" onclick="fdRestart()">Restart question ${n}</button>` : '';
     $('controls').innerHTML = `${btns}${restart}<button class="ghost" onclick="backToMenu()">Back to menu</button><div class="spacer"></div><button class="ghost" onclick="resetGame()">Reset game</button>`;

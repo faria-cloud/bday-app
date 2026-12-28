@@ -1,0 +1,44 @@
+/* The scoreboard shown after each game: the designed video fills the screen, the total points sit under "POINTS". */
+#board { display: none; }
+#board.on { display: block; position: fixed; inset: 0; z-index: 40; background: #120b09; overflow: hidden; }
+.bd { --ux: calc(100vw / 1920); --uy: calc(100vh / 1080); --u: min(var(--ux), var(--uy)); position: absolute; inset: 0; overflow: hidden;
+  font-family: 'Orbitron', 'Share Tech Mono', sans-serif; }
+.bd-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.bd-col { position: absolute; left: calc(var(--x) * var(--ux)); top: calc(905 * var(--uy)); width: calc(520 * var(--ux)); translate: -50% 0; height: calc(150 * var(--uy)); text-align: center; }
+.bd-num { position: absolute; left: 0; right: 0; top: calc(34 * var(--uy)); font-weight: 900; font-size: calc(104 * var(--u)); line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+  color: #ffe4f5; text-shadow: 0 0 calc(20 * var(--u)) rgba(255, 79, 163, .55), calc(4 * var(--u)) calc(3 * var(--u)) 0 rgba(25, 211, 230, .7); }
+.bd-col.counting .bd-num { animation: bd-jit .16s steps(2, end) infinite; color: #fff; }
+.bd-col.lead .bd-num { color: #fff; text-shadow: 0 0 calc(30 * var(--u)) rgba(25, 211, 230, .9), calc(4 * var(--u)) calc(3 * var(--u)) 0 rgba(255, 79, 163, .8); animation: bd-glow 2.4s ease-in-out infinite alternate; }
+@keyframes bd-jit { 0% { translate: 0 0; } 50% { translate: calc(3 * var(--u)) calc(-2 * var(--u)); filter: hue-rotate(25deg); } }
+@keyframes bd-glow { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+/* the points just won float up out of the total */
+.bd-add { position: absolute; left: 0; right: 0; top: calc(20 * var(--uy)); font-weight: 900; font-size: calc(58 * var(--u)); letter-spacing: .06em; color: #9fe4ee; opacity: 0; pointer-events: none;
+  text-shadow: 0 0 calc(16 * var(--u)) rgba(25, 211, 230, .8), calc(3 * var(--u)) calc(2 * var(--u)) 0 rgba(255, 79, 163, .7); }
+.bd-col.gain .bd-add { animation: bd-float 1.9s ease-out both; }
+@keyframes bd-float { 0% { opacity: 0; transform: translateY(0) scale(.4); } 12% { opacity: 1; transform: translateY(calc(-10 * var(--u))) scale(1.15); } 30% { transform: translateY(calc(-30 * var(--u))) scale(1); opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-150 * var(--u))) scale(1); } }
+.bd-cap { position: absolute; left: calc(160 * var(--ux)); top: calc(44 * var(--uy)); font-family: 'Share Tech Mono', monospace; font-size: calc(24 * var(--u)); letter-spacing: .3em; color: rgba(207, 230, 234, .45); text-transform: uppercase; }
+.bd-back { position: absolute; right: calc(160 * var(--ux)); top: calc(34 * var(--uy)); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: calc(22 * var(--u)); letter-spacing: .2em; padding: calc(12 * var(--u)) calc(26 * var(--u));
+  color: #a9c4cc; background: rgba(111, 163, 176, .12); border: 0; border-radius: 0; box-shadow: none; opacity: .55; cursor: pointer; transition: opacity .2s; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.bd-back:hover { opacity: 1; background: rgba(111, 163, 176, .28); }
+/* the winner page: the team name on the left, in the same lettering as the "pick your team" headings */
+.bd-who { position: absolute; left: calc(160 * var(--ux)); top: 50%; translate: 0 -50%; max-width: calc(900 * var(--ux)); margin: 0; font-weight: 900; text-transform: uppercase; line-height: 1.1; letter-spacing: .06em; font-size: calc(110 * var(--u)); color: #e472ff;
+  text-shadow: calc(5 * var(--u)) calc(4 * var(--u)) 0 #19d3e6, 0 0 calc(30 * var(--u)) rgba(228, 90, 255, .75), 0 calc(4 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, .8);
+  opacity: 0; }
+.bd-who.on { animation: bd-who-in 1s both; }
+.bd-who span { display: inline-block; }
+.bd-who.on span { animation: bd-who-tg 6s 2s steps(1, end) infinite; }
+@keyframes bd-who-in { from { opacity: 0; filter: blur(8px) brightness(2); } 40% { opacity: 1; } 55% { opacity: .2; } 70% { opacity: 1; } to { opacity: 1; filter: none; } }
+@keyframes bd-who-tg {
+  0%, 91%, 100% { transform: none; clip-path: none; }
+  92% { transform: translateX(calc(-10 * var(--u))) skewX(-8deg); text-shadow: calc(12 * var(--u)) 0 0 #19d3e6, calc(-9 * var(--u)) 0 0 #ff3d9a; }
+  93% { transform: translateX(calc(8 * var(--u))); }
+  94% { transform: none; clip-path: inset(30% 0 40% 0); }
+  95% { transform: translateX(calc(6 * var(--u))); clip-path: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bd-who.on, .bd-who.on span { animation: none; opacity: 1; } }
+/* shots video: freeze on the last frame, the punished team's name on the right */
+.bd-shot { background: #000; } .bd-shot .bd-vid { object-fit: contain; }
+.bd-who.bd-right { left: auto; right: calc(160 * var(--ux)); text-align: center; }
+.bd-wait { position: absolute; left: 0; right: 0; bottom: calc(40 * var(--uy)); text-align: center; font-family: 'Share Tech Mono', monospace; font-size: calc(26 * var(--u)); letter-spacing: .3em; color: #8ff3ff; text-shadow: 0 0 calc(10 * var(--u)) rgba(92, 243, 255, .7), 0 0 calc(6 * var(--u)) #000; }
+.bd-wait.done { color: #ffe4f5; }
+body.board-on { overflow: hidden; }

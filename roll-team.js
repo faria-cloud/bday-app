@@ -4,7 +4,7 @@
   const { CLUES, TOTAL, fmt, esc } = RTT;
   const ID = RTT.clientId();
   const view = document.getElementById('view');
-  let db, G = {}, myTeam = Number(localStorage.getItem('rtt_team')) || null, notice = '', lastSig = null;
+  let db, G = {}, myTeam = Number(localStorage.getItem('rtt_team')) || null, notice = '', lastSig = null, punSig = null;
 
   const S = () => G.state || {};
   const cur = () => ({ round: S().round || 1, stage: S().stage || 'clue', phase: S().phase || 'idle' });
@@ -19,7 +19,7 @@
     db = d;
     if (db.mode === 'test') document.getElementById('badge').textContent = 'TEST MODE';
     db.listen(g => { G = g || {}; checkClaim(); render(); });
-    setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); if (game() === 'food') FoodTeam.tick(); }, 250);
+    setInterval(() => { updateTimer(); if (game() === 'laura') LauraTeam.tick(); if (game() === 'food') FoodTeam.tick(); if (game() === 'tester') TesterTeam.tick(); }, 250);
   });
 
   // Every "Reset game" on the TV starts a new epoch. A phone remembers the epoch it joined in; if the TV has reset since,
@@ -93,8 +93,34 @@
     </div>`;
   }
 
+  // the winners of a finished game each pick a team to punish; everyone else waits
+  window.givePunishment = n => {
+    const g = game(), mine = Punish.picks(G, g)['t' + myTeam];
+    if (mine || !Punish.winners(G, g).includes(myTeam)) return;
+    if (confirm('Give the punishment to Team ' + n + '? You only get one pick.')) db.set(`punish/${g}/t${myTeam}`, n);
+  };
+  function punishPage() {
+    const g = game(), win = Punish.winners(G, g).includes(myTeam), pick = Punish.picks(G, g)['t' + myTeam];
+    const head = win ? (pick ? 'Punishment sent' : 'You won!') : 'We have winners';
+    const note = win ? (pick ? 'EYES ON THE TV' : 'PICK A TEAM TO PUNISH') : 'THE WINNERS ARE PICKING // EYES ON THE TV';
+    return `<div class="pk"><div class="pk-glow"></div><div class="pk-sweep"></div>
+      <div class="pk-head ok">${head}</div><div class="pk-note">${note}</div>
+      ${[1, 2, 3].map(n => win && !pick
+        ? `<button type="button" class="pk-btn" onclick="givePunishment(${n})">Team ${n}</button>`
+        : `<button type="button" class="pk-btn ${pick === n ? 'me' : 'off'}" disabled>Team ${n}${pick === n ? '<small>PUNISHED</small>' : ''}</button>`).join('')}
+    </div>`;
+  }
+
   function render(force) {
     document.body.classList.add('pickpage');
+    if (myTeam && game() && Punish.active(G, game())) {
+      if (window.LauraTeam) LauraTeam.reset(); if (window.FoodTeam) FoodTeam.reset(); if (window.TesterTeam) TesterTeam.reset();
+      lastSig = null;
+      const sig = JSON.stringify(['pun', myTeam, game(), Punish.winners(G, game()), Punish.picks(G, game())['t' + myTeam] || 0]);
+      if (sig !== punSig) { punSig = sig; view.innerHTML = punishPage(); }
+      return;
+    }
+    punSig = null;
     if (myTeam && game() === 'laura') {          // a different game: hand the screen over to it
       lastSig = null;
       LauraTeam.render({ db, G, myTeam, ID, view });
@@ -107,6 +133,12 @@
       return;
     }
     if (window.FoodTeam) FoodTeam.reset();
+    if (myTeam && game() === 'tester') {
+      lastSig = null;
+      TesterTeam.render({ db, G, myTeam, view });
+      return;
+    }
+    if (window.TesterTeam) TesterTeam.reset();
     const { round, stage, phase } = cur();
     const answered = myTeam ? !!myAnswer() : false;
     const sig = JSON.stringify([myTeam, game(), round, stage, phase, answered, !!S().firstCorrectAt, notice,

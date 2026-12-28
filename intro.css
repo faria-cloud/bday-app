@@ -346,3 +346,40 @@ body.party-on .pnav { display: flex; }
 .tp.all .tp-ring { animation: none; opacity: 1; box-shadow: 0 0 calc(var(--u) * 50) rgba(var(--glow), .8), inset 0 0 calc(var(--u) * 36) rgba(var(--glow), .35); }
 @keyframes tp-flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes tp-linkpop { 0% { transform: scale(1); } 20% { transform: scale(1.35); box-shadow: 0 0 calc(var(--u) * 40) #5cf3ff; } 100% { transform: scale(1); } }
+
+/* ---------- choose your game: the same neon back room, with a framed painting per game ---------- */
+.menu { background: #120b09; }
+.st2 .weave { opacity: 0; }
+.st2 .menu { opacity: 1; filter: none; transform: none; }
+.gp-art { inset: 3.1% 4.2%; width: auto; height: auto; overflow: hidden; }
+.gp-art svg { display: block; width: 100%; height: 100%; }
+.gp-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 0 calc(var(--u) * 10) rgba(var(--glow), .55)); }
+.gp-card { pointer-events: auto; transition: scale .35s cubic-bezier(.2, .8, .2, 1); }
+.gp-card:hover, .gp-card:focus-within { scale: 1.05; }
+.gp-card:hover .tp-ring, .gp-card:focus-within .tp-ring { animation: none; opacity: 1; box-shadow: 0 0 calc(var(--u) * 60) rgba(var(--glow), .85), inset 0 0 calc(var(--u) * 36) rgba(var(--glow), .35); }
+.gp-card:hover::before, .gp-card:focus-within::before { animation: none; inset: calc(var(--u) * -26); opacity: 1; }
+#party .gp-hit { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; padding: 0; background: none; border: 0; cursor: pointer; outline: none; }
+.tp-ring { z-index: 1; }
+.gp-name { cursor: default; }
+.gp .tp-name { font-size: calc(var(--u) * 42); }
+
+/* the running totals along the bottom */
+.gp-score { position: absolute; display: flex; align-items: center; gap: calc(var(--u) * 18); padding: 0 calc(var(--u) * 34); z-index: 3; color: #e472ff; font-weight: 900;
+  background: linear-gradient(100deg, #141a36 0%, #2a2d52 30%, #bf3550 74%, #ffb79c 100%); border: calc(var(--u) * 3) solid rgba(255, 255, 255, .0);
+  text-shadow: calc(var(--u) * 3) calc(var(--u) * 3) 0 #19d3e6, 0 0 calc(var(--u) * 16) rgba(228, 90, 255, .5); animation: tp-text .9s calc(1.6s + var(--i) * .25s) both; }
+.gp-score span { font-size: calc(var(--u) * 34); letter-spacing: .05em; flex: 1; }
+.gp-score b { font-size: calc(var(--u) * 62); min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; color: #fff; text-shadow: calc(var(--u) * 3) calc(var(--u) * 3) 0 #19d3e6, 0 0 calc(var(--u) * 18) rgba(255, 255, 255, .5); }
+.gp-score em { font: 400 calc(var(--u) * 24)/1 'Share Tech Mono', monospace; font-style: normal; letter-spacing: .14em; color: #ffe3f1; text-shadow: none; }
+.gp-score.lead { border-color: #5cf3ff; box-shadow: 0 0 calc(var(--u) * 30) rgba(92, 243, 255, .55); }
+.gp-score.bump { animation: tp-bump .9s ease-out; }
+@keyframes tp-bump { 0% { transform: scale(1); } 25% { transform: scale(1.07); filter: brightness(1.5); } 100% { transform: scale(1); } }
+
+/* smaller lettering, and plain dark score panels (the cyan frame still marks the leader) */
+.gp .tp-title { font-size: calc(var(--u) * 44); }
+.gp .tp-name { font-size: calc(var(--u) * 32); }
+.gp-score { gap: calc(var(--u) * 14); padding: 0 calc(var(--u) * 24); background: rgba(8, 5, 18, .82); border: calc(var(--u) * 2) solid rgba(228, 114, 255, .35); }
+.gp-score span { font-size: calc(var(--u) * 24); }
+.gp-score b { font-size: calc(var(--u) * 40); }
+.gp-score em { font-size: calc(var(--u) * 17); color: #cfc3ee; }
+.gp-score.lead { border-color: #5cf3ff; box-shadow: 0 0 calc(var(--u) * 24) rgba(92, 243, 255, .55); }
+.gp .tp-hud { font-size: calc(var(--u) * 20); }
