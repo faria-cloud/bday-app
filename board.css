@@ -73,5 +73,7 @@
 /* 2nd game: the name sits at the middle of the picture (position taken from the design), on one line; the detonation box is centred */
 .bd-who.bd-mid { left: 50%; top: 51%; translate: -50% -50%; max-width: none; white-space: nowrap; text-align: center; font-size: calc(var(--f, 105) * var(--u)); }
 .bd-det.mid { left: 34.05%; top: 33%; }
+.bd-det.right { left: 56%; top: 33%; }                 /* 3rd sequence: centre right */
+.bd-v3 .bd-who.bd-mid { top: 50%; }
 .bd-v2 .bd-stage .bd-vid { object-fit: fill; }
 body.board-on { overflow: hidden; }

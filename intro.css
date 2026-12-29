@@ -361,7 +361,7 @@ body.party-on .pnav { display: flex; }
 #party .gp-hit { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; padding: 0; background: none; border: 0; cursor: pointer; outline: none; }
 .tp-ring { z-index: 1; }
 .gp-name { cursor: default; }
-.gp .tp-name { font-size: calc(var(--u) * 30); }
+.gp .tp-name { font-size: calc(var(--u) * 26); }
 
 /* the running totals along the bottom */
 .gp-score { position: absolute; display: flex; align-items: center; gap: calc(var(--u) * 18); padding: 0 calc(var(--u) * 34); z-index: 3; color: #e472ff; font-weight: 900;
@@ -376,7 +376,7 @@ body.party-on .pnav { display: flex; }
 
 /* smaller lettering, and plain dark score panels (the cyan frame still marks the leader) */
 .gp .tp-title { font-size: calc(var(--u) * 44); }
-.gp .tp-name { font-size: calc(var(--u) * 28); }
+.gp .tp-name { font-size: calc(var(--u) * 24); }
 .gp-score { gap: calc(var(--u) * 14); padding: 0 calc(var(--u) * 24); background: rgba(8, 5, 18, .82); border: calc(var(--u) * 2) solid rgba(228, 114, 255, .35); }
 .gp-score span { font-size: calc(var(--u) * 24); }
 .gp-score b { font-size: calc(var(--u) * 40); }

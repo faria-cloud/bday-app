@@ -124,7 +124,8 @@
         { id: 'laura', title: 'All about that Laura', art: painting(coupe) },
         { id: 'food', title: 'Taste the Country', art: painting(martini) },
         { id: 'tester', title: 'Tester', art: painting(coupe) },
-        { id: 'tester2', title: 'Tester 2', art: painting(matches) }])}
+        { id: 'tester2', title: 'Tester 2', art: painting(matches) },
+        { id: 'tester3', title: 'Tester 3', art: painting(martini) }])}
     </section>
     <div class="weave"></div>
     <nav class="pnav" aria-label="Go to a page"><button type="button" class="quiet pn-prev">← Back</button>${PAGES.map(([st, name]) => `<button type="button" class="quiet pn" data-st="${st}">${name}</button>`).join('')}<button type="button" class="quiet pn-next">Next →</button><button type="button" class="quiet pn-reset" onclick="resetGame()">Reset game</button></nav>

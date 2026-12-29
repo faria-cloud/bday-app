@@ -3,10 +3,10 @@
 (function () {
   'use strict';
   const DIR = 'teampage/';
-  const CARDS = [[90, 190, 300, 420], [450, 190, 300, 420], [810, 190, 300, 420], [1170, 190, 300, 420], [1530, 190, 300, 420]];   // left, top, width, height
-  const TINT = [[255, 150, 70], [255, 70, 100], [140, 235, 200], [120, 170, 255], [200, 120, 255]];
-  const GLOW = ['255,140,60', '255,60,110', '110,230,190', '110,160,255', '190,110,255'];
-  const SPARKS = [[240, 300], [600, 330], [960, 300], [1320, 330], [1680, 300], [560, 540]];
+  const CARDS = [60, 366, 672, 978, 1284, 1590].map(x => [x, 200, 270, 378]);   // six frames in a row   // left, top, width, height
+  const TINT = [[255, 150, 70], [255, 70, 100], [140, 235, 200], [120, 170, 255], [200, 120, 255], [255, 210, 90]];
+  const GLOW = ['255,140,60', '255,60,110', '110,230,190', '110,160,255', '190,110,255', '255,200,80'];
+  const SPARKS = [[195, 300], [500, 330], [810, 300], [1115, 330], [1420, 300], [1720, 330]];
   const pct = (n, of) => `${(n / of * 100).toFixed(3)}%`;
   const box = ([x, y, w, h]) => `left:${pct(x, 1920)};top:${pct(y, 1080)};width:${pct(w, 1920)};height:${pct(h, 1080)}`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,7 +24,7 @@
           <i class="tp-glint"></i><i class="tp-ring"></i>
           <button class="gp-hit" type="button" onclick="openGame('${g.id}')" aria-label="Play ${esc(g.title)}"></button>
         </div>
-        <div class="tp-name" style="${box([cx - 170, 634, 340, 100])}" data-text="${esc(g.title)}">${esc(g.title)}</div>
+        <div class="tp-name" style="${box([cx - 150, 596, 300, 100])}" data-text="${esc(g.title)}">${esc(g.title)}</div>
       </div>`;
     };
     const score = i => {
