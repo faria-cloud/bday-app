@@ -34,7 +34,6 @@
   };
   window.te2Final = () => H().db().set('tester2/state/phase', 'final');
   window.te2Restart = () => {
-    if (!confirm('Restart the question from the beginning? Its answers and points will be erased.')) return;
     H().db().update({ 'tester2/answers/q1': null, 'tester2/points/q1': null, 'tester2/result/q1': null, 'tester2/state': { phase: 'idle' } });
   };
 

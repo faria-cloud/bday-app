@@ -4,7 +4,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const X = [379, 955, 1529];                        // where each team's column sits in the 1920x1080 picture
-  const NAMES = { rolltapes: () => 'Roll the Tapes', laura: () => (window.LAURA || {}).NAME || 'Laura', food: () => (window.FOOD || {}).NAME || 'Taste the Country', tester: () => (window.TESTER || {}).NAME || 'Tester', tester2: () => (window.TESTER2 || {}).NAME || 'Tester 2', tester3: () => (window.TESTER3 || {}).NAME || 'Tester 3' };
+  const NAMES = { rolltapes: () => 'Roll the Tapes', laura: () => (window.LAURA || {}).NAME || 'Laura', food: () => (window.FOOD || {}).NAME || 'Taste the Country', zoom: () => 'Zoom', tester: () => (window.TESTER || {}).NAME || 'Tester', tester2: () => (window.TESTER2 || {}).NAME || 'Tester 2', tester3: () => (window.TESTER3 || {}).NAME || 'Tester 3' };
   const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shown = null, timers = [], raf = 0;
   new Image().src = 'scoreboard.gif';

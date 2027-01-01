@@ -20,7 +20,7 @@
 
   window.laChoose = idx => {
     const Q = QUESTIONS[cur().q - 1];
-    if (confirm('Send "' + Q.options[idx] + '" as your answer?')) save({ choice: idx });
+    save({ choice: idx });
   };
 
   window.laSubmit = ev => {
@@ -30,12 +30,12 @@
     if (Q.type === 'song') {
       const title = val('la_title'), artist = val('la_artist');
       if (!title && !artist) return;
-      if (confirm(`Send "${title}" by "${artist}" as your answer?`)) save({ title, artist });
+      save({ title, artist });
     } else {
       const text = val('la_text');
       if (!text) return;
       if (Q.type === 'number' && !/\d/.test(text)) { alert('Please type a number.'); return; }
-      if (confirm('Send "' + text + '" as your answer?')) save({ text });
+      save({ text });
     }
   };
 

@@ -61,7 +61,7 @@
   };
 
   window.leaveTeam = () => {
-    if (!confirm('Leave this team? Another phone will be able to take it.')) return;
+    if (!confirm('Are you sure you want to change team?')) return;
     db.set('teams/t' + myTeam, null);
     myTeam = null; localStorage.removeItem('rtt_team'); syncPresence();
     render(true);
@@ -74,7 +74,6 @@
     const { round, stage, phase } = cur();
     if (!text || phase !== 'open' || myAnswer()) return;
     if (db.now() >= S().endsAt) { render(true); return; }
-    if (!confirm('Send "' + text + '" as your ONE answer for this round?')) return;
     db.set(`answers/r${round}/${stage}/t${myTeam}`, { text, ts: db.now() });
   };
 
@@ -97,7 +96,7 @@
   window.givePunishment = n => {
     const g = game(), mine = Punish.picks(G, g)['t' + myTeam];
     if (mine || !Punish.winners(G, g).includes(myTeam)) return;
-    if (confirm('Give the punishment to Team ' + n + '? You only get one pick.')) db.set(`punish/${g}/t${myTeam}`, n);
+    db.set(`punish/${g}/t${myTeam}`, n);
   };
   function punishPage() {
     const g = game(), win = Punish.winners(G, g).includes(myTeam), pick = Punish.picks(G, g)['t' + myTeam];
@@ -114,13 +113,20 @@
   function render(force) {
     document.body.classList.add('pickpage');
     if (myTeam && game() && Punish.active(G, game())) {
-      if (window.LauraTeam) LauraTeam.reset(); if (window.FoodTeam) FoodTeam.reset(); if (window.TesterTeam) TesterTeam.reset(); if (window.Tester2Team) Tester2Team.reset(); if (window.Tester3Team) Tester3Team.reset();
+      if (window.LauraTeam) LauraTeam.reset(); if (window.FoodTeam) FoodTeam.reset(); if (window.TesterTeam) TesterTeam.reset(); if (window.Tester2Team) Tester2Team.reset(); if (window.Tester3Team) Tester3Team.reset(); if (window.ZoomTeam) ZoomTeam.reset();
       lastSig = null;
       const sig = JSON.stringify(['pun', myTeam, game(), Punish.winners(G, game()), Punish.picks(G, game())['t' + myTeam] || 0]);
       if (sig !== punSig) { punSig = sig; view.innerHTML = punishPage(); }
       return;
     }
     punSig = null;
+    if (myTeam && game() === 'zoom') {
+      lastSig = null;
+      if (window.LauraTeam) LauraTeam.reset(); if (window.FoodTeam) FoodTeam.reset();
+      ZoomTeam.render({ db, G, myTeam, view });
+      return;
+    }
+    if (window.ZoomTeam) ZoomTeam.reset();
     if (myTeam && game() === 'laura') {          // a different game: hand the screen over to it
       lastSig = null;
       LauraTeam.render({ db, G, myTeam, ID, view });

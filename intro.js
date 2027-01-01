@@ -123,7 +123,7 @@
         { id: 'rolltapes', title: 'Roll the Tapes', art: painting(matches) },
         { id: 'laura', title: 'All about that Laura', art: painting(coupe) },
         { id: 'food', title: 'Taste the Country', art: painting(martini) },
-        { id: 'tester', title: 'Tester', art: painting(coupe) },
+        { id: 'zoom', title: 'Zoom', art: painting(coupe) },
         { id: 'tester2', title: 'Tester 2', art: painting(matches) },
         { id: 'tester3', title: 'Tester 3', art: painting(martini) }])}
     </section>

@@ -13,7 +13,6 @@
 
   window.fdChoose = idx => {
     const { n, id } = cur();
-    if (!confirm('Send "' + OPTIONS[id][idx] + '" as your answer?')) return;
     // check again: time may have run out while the question box was open
     if (cur().n !== n || cur().phase !== 'open' || mine() || ctx.db.now() >= S().endsAt) return;
     ctx.db.set(`food/answers/q${n}/t${ctx.myTeam}`, { choice: idx, ts: ctx.db.now() });

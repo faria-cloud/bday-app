@@ -13,7 +13,7 @@
     ev.preventDefault();
     const el = document.getElementById('te3_text'), text = el ? el.value.trim() : '';
     if (!text || phaseOf() !== 'open' || mine() || ctx.db.now() >= S().endsAt) return;
-    if (confirm('Send "' + text + '" as your answer?')) ctx.db.set(`tester3/answers/q1/t${ctx.myTeam}`, { text, ts: ctx.db.now() });
+    ctx.db.set(`tester3/answers/q1/t${ctx.myTeam}`, { text, ts: ctx.db.now() });
   };
 
   function render(c) {

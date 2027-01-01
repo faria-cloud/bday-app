@@ -1,0 +1,44 @@
+/* "Zoom": the TV screen (photo in the middle, teams on the right) and the phone buzzer. */
+.zm { display: none; position: fixed; inset: 0; z-index: 65; padding: 2vh 2vw; gap: 2vh 2vw; color: #ffe4f5;
+  background: radial-gradient(ellipse at 15% 0%, rgba(255, 42, 109, .22), transparent 45%), #060713; font-family: 'Rajdhani', sans-serif;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "left stage side" "nav nav nav"; }
+.zm.on { display: grid; }
+.zm header { grid-area: left; align-self: start; }
+.zm h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2.4rem, 6vw, 6rem); letter-spacing: .1em; text-transform: uppercase; color: #ffe4f5; text-shadow: 0 0 14px rgba(255, 79, 163, .7), 3px 2px 0 rgba(25, 211, 230, .65); }
+.zm-count { font-size: clamp(1.1rem, 1.8vw, 1.8rem); letter-spacing: .2em; color: #6fa3b0; text-transform: uppercase; }
+.zm-msg { grid-area: left; align-self: center; font-size: clamp(1.4rem, 2.4vw, 2.6rem); font-weight: 700; line-height: 1.3; }
+.zm-msg strong { display: block; font-family: 'Orbitron', sans-serif; font-size: 1.5em; color: var(--c, #fff); overflow-wrap: anywhere; }
+.zm-stage { grid-area: stage; min-height: 0; height: 100%; }
+.zm-frame { position: relative; height: 100%; aspect-ratio: 1414 / 2000; max-width: 56vw; border: 3px solid #19d3e6; box-shadow: 0 0 34px rgba(25, 211, 230, .35); }
+.zm-frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.zm-frame.secret { background: radial-gradient(circle, #2a1240, #0b0d1f 75%); }
+.zm-frame.secret canvas { visibility: hidden; }
+.zm-frame.secret::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 36vh 'Orbitron', sans-serif; color: #ffe4f5; text-shadow: 0 0 30px rgba(255, 79, 163, .9), 5px 3px 0 rgba(25, 211, 230, .7); }
+.zm-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.zm-mark i { display: grid; justify-items: center; font-style: normal; font-size: 30vh; line-height: 1; padding: 2vh 4vh; background: rgba(6, 7, 19, .72); animation: zm-pop .4s cubic-bezier(.2, 1.6, .4, 1) both; }
+.zm-mark i.yes { animation: zm-pop .4s cubic-bezier(.2, 1.6, .4, 1) both, zm-away .6s 1.8s forwards; }   /* then get out of the way of the photo */
+@keyframes zm-away { to { opacity: 0; } }
+body.zm-on { overflow: hidden; }
+.zm-mark small { font: 900 6vh 'Orbitron', sans-serif; letter-spacing: .2em; }
+.zm-mark .yes { color: #7dffd0; } .zm-mark .no { color: #ff4f79; }
+@keyframes zm-pop { from { transform: scale(.4); opacity: 0; } }
+.zm aside { grid-area: side; justify-self: end; align-self: center; display: grid; gap: 2.5vh; width: min(100%, 360px); }
+.zm-team { display: grid; gap: 4px; padding: 14px 18px; background: rgba(111, 163, 176, .1); border-left: 6px solid var(--c); }
+.zm-team b { font: 900 clamp(1.3rem, 2.2vw, 2.2rem) 'Orbitron', sans-serif; color: var(--c); }
+.zm-team span { font-size: 1.3rem; font-weight: 700; letter-spacing: .14em; }
+.zm-team em { font-style: normal; font-size: 1.2rem; color: #b8c4e0; }
+.zm-team.out { opacity: .45; }
+.zm-team.hit { background: var(--c); animation: zm-pop .4s both; box-shadow: 0 0 40px var(--c); }
+.zm-team.hit * { color: #060713; }
+.zm .t1, .zm-msg .t1 { --c: #ff4fa3; } .zm .t2, .zm-msg .t2 { --c: #2fb8f0; } .zm .t3, .zm-msg .t3 { --c: #ff8a3d; }
+.zm nav { grid-area: nav; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.zm nav span { flex: 1; }
+.zm nav button { border: 0; border-radius: 0; box-shadow: none; background: rgba(111, 163, 176, .14); color: #a9c4cc; font: 700 .95rem 'Orbitron', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 13px 24px; }
+.zm nav button.main { background: linear-gradient(100deg, #ff3d8b, #ff8a3d); color: #1a0812; font-size: 1.15rem; }
+.zm nav button.yes { background: #7dffd0; color: #04150d; font-size: 1.5rem; padding: 16px 44px; }
+.zm nav button.no { background: #ff4f79; color: #1a0812; font-size: 1.5rem; padding: 16px 44px; }
+
+/* the phone buzzer: a big round button ("body .au" so the other phone button styles don't win) */
+body .pk.au .au-dock form button.zm-buzz { width: calc(var(--u) * 460); height: calc(var(--u) * 460); min-height: 0; align-self: center; padding: 0; text-align: center; border: calc(var(--u) * 16) solid #fff; border-radius: 50%; clip-path: none;
+  background: radial-gradient(circle at 35% 30%, #ff8fc4, #ff2f86 55%, #a80f56); color: #fff; font-size: calc(var(--u) * 100); box-shadow: 0 0 calc(var(--u) * 60) rgba(255, 61, 154, .8); }
+body .pk.au .au-dock form button.zm-buzz:disabled { filter: grayscale(.8) brightness(.6); font-size: calc(var(--u) * 60); }

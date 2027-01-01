@@ -96,6 +96,8 @@
         on(); window.addEventListener('pagehide', off);
         return () => { window.removeEventListener('pagehide', off); off(); emit(); };
       },
+      // write only if nobody has written there yet
+      claim(path, val) { if (path.split('/').reduce((o, k) => (o || {})[k], read()) == null) { write(setIn(read(), path, val)); emit(); } return Promise.resolve(); },
       update(map) { const g = read(); for (const p in map) setIn(g, p, map[p]); write(g); emit(); return Promise.resolve(); },
       listen(cb) { listeners.add(cb); cb(read()); }
     };
@@ -114,6 +116,8 @@
       now: () => Date.now() + offset,
       set: (path, val) => (path ? root.child(path) : root).set(val === undefined ? null : val),
       update: map => root.update(map),
+      // write only if nobody has written there yet (the database decides who was first)
+      claim: (path, val) => root.child(path).transaction(cur => (cur === null ? val : undefined), undefined, false),
       // "I'm here": written while this page is open, and removed by the database itself when the connection drops
       // (page closed, phone asleep). Comes back by itself when the phone reconnects. Returns a function that stops it.
       presence(path) {

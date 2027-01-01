@@ -114,7 +114,6 @@
   window.laFinal = () => H().db().set('laura/state/phase', 'final');
   window.laRestart = () => {
     const { q } = cur();
-    if (!confirm('Restart question ' + q + ' from the beginning? Its answers and points will be erased.')) return;
     H().db().update({
       ['laura/answers/q' + q]: null, ['laura/points/q' + q]: null, ['laura/result/q' + q]: null,
       'laura/state': { q, phase: 'idle' }

@@ -102,7 +102,7 @@
   function allTotals() {
     const t = { 1: 0, 2: 0, 3: 0 };
     const add = pts => Object.values(pts || {}).forEach(p => [1, 2, 3].forEach(n => { t[n] += Number((p || {})['t' + n]) || 0; }));
-    add(G.points); add((G.laura || {}).points); add((G.food || {}).points);
+    add(G.points); add((G.laura || {}).points); add((G.food || {}).points); add((G.zoom || {}).points);
     return t;
   }
 
@@ -127,6 +127,7 @@
   function tick() {
     if (game() === 'laura') { LauraHost.tick(); return; }
     if (game() === 'food') { FoodHost.tick(); return; }
+    if (game() === 'zoom') { ZoomHost.tick(); return; }
     if (game() === 'tester') { TesterHost.tick(); return; }
     if (game() === 'tester2') { Tester2Host.tick(); return; }
     if (game() === 'tester3') { Tester3Host.tick(); return; }
@@ -171,13 +172,12 @@
   };
   window.openGame = name => db.set('lobby/game', name);   // every phone switches to this game
   window.backToMenu = () => {
-    if (confirm('Go back to the game menu? Phones return to the waiting screen. Your scores are kept.')) db.set('lobby/game', null);
+    db.set('lobby/game', null);
   };
   window.endEarly = () => db.set('state/phase', 'closed');
   // Throw away everything from this round (answers, results, points) and go back to "Ready for round N?"
   window.restartRound = () => {
     const { round } = cur();
-    if (!confirm('Restart round ' + round + ' from the beginning? Its answers and points will be erased.')) return;
     evaluated.clear();
     db.update({
       ['answers/r' + round]: null,
@@ -203,7 +203,7 @@
   };
   window.showFinal = () => db.set('state/phase', 'final');
   window.resetGame = () => {
-    if (confirm('Reset the whole game? All scores and teams will be cleared.')) { evaluated.clear(); Party.restart(); db.set('', { epoch: db.now() }); }   // the new epoch tells every phone to forget its team
+    if (confirm('Are you sure you want to reset the game? All scores and teams will be cleared.')) { evaluated.clear(); Party.restart(); db.set('', { epoch: db.now() }); }   // the new epoch tells every phone to forget its team
   };
 
   // ----- the scoreboard after a finished game -----
@@ -229,15 +229,17 @@
   // ----- drawing the screen -----
   function render() {
     // no game open: intro.js shows the welcome page / category picker instead
-    const menu = !['rolltapes', 'laura', 'food', 'tester', 'tester2', 'tester3'].includes(game());
+    const menu = !['rolltapes', 'laura', 'food', 'zoom', 'tester', 'tester2', 'tester3'].includes(game());
     // a team counts as linked only while its phone has the page open
     const live = {};
     [1, 2, 3].forEach(n => { if ((G.teams || {})['t' + n] && (G.presence || {})['t' + n]) live['t' + n] = G.teams['t' + n]; });
     Party.update(menu, live, allTotals());
     const g = game();
-    const ph = g === 'rolltapes' ? S().phase : ['laura', 'food', 'tester', 'tester2', 'tester3'].includes(g) ? ((G[g] || {}).state || {}).phase : null;
+    const ph = g === 'rolltapes' ? S().phase : ['laura', 'food', 'zoom', 'tester', 'tester2', 'tester3'].includes(g) ? ((G[g] || {}).state || {}).phase : null;
     if (ph === 'final') boardFor(g); else Board.hide();
+    if (g !== 'zoom') ZoomHost.hide();
     if (menu) return;
+    if (g === 'zoom') { ZoomHost.render(); return; }
     if (game() === 'laura') { LauraHost.render(); return; }
     if (game() === 'food') { FoodHost.render(); return; }
     if (game() === 'tester') { TesterHost.render(); return; }

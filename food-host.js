@@ -106,7 +106,6 @@
   window.fdFinal = () => H().db().set('food/state/phase', 'final');
   window.fdRestart = () => {
     const { n } = cur();
-    if (!confirm('Restart question ' + n + ' from the beginning? Its answers and points will be erased.')) return;
     H().db().update({
       ['food/answers/q' + n]: null, ['food/points/q' + n]: null, ['food/result/q' + n]: null,
       'food/state': { n, phase: 'idle' }
